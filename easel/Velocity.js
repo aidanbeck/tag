@@ -41,7 +41,15 @@ export default class Velocity {
     }
 
     rotate(degrees) {
-        // TODO
+
+        const radians = (Math.PI / 180) * degrees;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const x = this.x;
+        const y = this.y;
+        
+        this.x = (cos * x) + (sin * y);
+        this.y = (cos * y) - (sin * x);
     }
 
     pointTowards(object, point) {

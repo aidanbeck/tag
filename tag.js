@@ -3,6 +3,7 @@ import Messenger from './easel/Messenger.js'
 import Texture from './easel/Texture.js';
 import Velocity from './easel/Velocity.js';
 import Keyboard from './easel/Keyboard.js';
+import StackModel from './easel/StackModel.js';
 import { Rectangle, Circle, Point } from './easel/Shape.js'
 
 // API
@@ -21,6 +22,12 @@ theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
 theatre.redraw = render;
 
+// Models
+const offroader = new StackModel(
+    new Texture('./media/offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
+    32 // layers
+);
+
 // State
 const cars = [];
 
@@ -30,6 +37,7 @@ class Car {
         this.shape = new Circle(x, y, 8);
         this.v = new Velocity(0,0);
         this.angle = 0;
+        this.model = offroader
 	}
 }
 
@@ -50,20 +58,14 @@ function render(callAnimationFrame = false) {
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
     bg.draw(Math.floor(-offsetX), Math.floor(-offsetY), 0, ctx);
 
-    // draw circles
-    ctx.fillStyle = "blue";
+    // draw cars
     for (const car of cars) {
-        ctx.beginPath();
 
-        let x = car.shape.x;
-        let y = car.shape.y;
-        const r = car.shape.r;
+        let x = car.shape.x - offsetX;
+        let y = car.shape.y - offsetY;
+        const angle = 180-car.angle;
 
-        x -= offsetX;
-        y -= offsetY;
-
-        ctx.arc(x, y, r, 0, Math.PI * 2); 
-        ctx.fill();
+        car.model.draw(x, y, angle, ctx);
     }
 
     callAnimationFrame && requestAnimationFrame(render);
@@ -74,17 +76,30 @@ function physics() {
     for (const car of cars) {
 
         car.v.moveObject(car.shape);
-        car.v.applyFriction(0.8);
+        car.v.applyFriction(0.9);
     }
+}
+
+function giveGas(car, reverse = false) {
+    const gasForce = new Velocity(0, 1);
+    gasForce.rotate(car.angle);
+    reverse && gasForce.invert();
+    car.v.addVelocity(gasForce);
 }
 
 function controller() {
     const car = cars[0];
 
-    controls.left && car.v.addVelocity({x: -1, y: 0});
-    controls.right && car.v.addVelocity({x: 1, y: 0});
-    controls.up && car.v.addVelocity({x: 0, y: -1});
-    controls.down && car.v.addVelocity({x: 0, y: 1});
+    if (controls.left) {
+        car.angle += car.v.getMagnitude()/2;
+    }
+
+    if (controls.right) {
+        car.angle -= car.v.getMagnitude()/2;
+    }
+
+    controls.up && giveGas(car);
+    controls.down && giveGas(car, true);
 }
 
 
@@ -104,6 +119,9 @@ keyboard.bindValue('ArrowDown', v => controls.down = v);
 setInterval(() => {
     controller();
     physics();
+
+    giveGas(cars[1]);
+    cars[1].angle += cars[1].v.getMagnitude()/2;
 
 //  messenger.sendMessage({
 //      type: "move",
