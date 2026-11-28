@@ -7,7 +7,7 @@ a networked browser game.
 [ ] Crash Reaction
 [ ] Tagging
 
-Deployment Notes
+## Deployment Notes
 cd tag
 zip -r ../tag-server.zip . -x "node_modules/*" ".git/*"
 Azure deployment center
