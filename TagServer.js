@@ -4,30 +4,28 @@ export default class TagServer {
 
     constructor() {
         
+        this.playerCount = 0;
         this.switchboard = new Switchboard();
 
         this.switchboard.connectionHandler = this.sendPlayerJoin;
-        this.switchboard.addHandler("moveLocation", this.moveLocation);
+        this.switchboard.addHandler("position", this.position);
     }
 
     sendPlayerJoin = (sessionId) => {
-        this.switchboard.sendMessageToAll({
+        this.switchboard.sendMessage(sessionId, {
             type: "playerJoin",
-            id: sessionId
+            id: this.playerCount
         });
+        this.playerCount++;
     }
 
-    chatMessage = (data) => {
-        
-        const validatedUsername = this.usernameIds.get(data.sessionId);
-        if (data.username != validatedUsername) { return; }
-
-        console.log(`<${data.username}>: ${data.chatContent}`);
-        
+    position = (data) => {
         this.switchboard.sendMessageToAll({
-            type: "chatMessage",
-            username: data.username,
-            chatContent: data.chatContent
+            type: "position",
+            id: data.id,
+            shape: data.shape,
+            angle: data.angle,
+            v: data.v
         });
     }
 

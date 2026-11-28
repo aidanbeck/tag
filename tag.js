@@ -7,11 +7,19 @@ import StackModel from './easel/StackModel.js';
 import { Rectangle, Circle, Point } from './easel/Shape.js'
 
 // API
-//const messenger = new Messenger("http://0.0.0.0:8000", "ws://0.0.0.0:8000");
+const messenger = new Messenger("http://127.0.0.1:8080", "ws://127.0.0.1:8080");
+let id = -1;
+messenger.addHandler("playerJoin", (data) => {
+    id = data.id;
+});
 
-//messenger.addHandler("playerJoin", (data) => {
-//   cars.push(data.id, 0, 0);
-//});
+messenger.addHandler("position", (data) => {
+    if (data.id == id) { return; } // don't update own position
+    cars[data.id].shape = data.shape;
+    cars[data.id].angle = data.angle;
+    cars[data.id].v.x = data.v.x;
+    cars[data.id].v.y = data.v.y;
+});
 
 // Theatre Setup
 const canvasElement = document.getElementById("theatre");
@@ -22,15 +30,14 @@ theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
 theatre.redraw = render;
 
-// Models
+// Assets
+const bg = new Texture('./media/bg.png');
 const offroader = new StackModel(
     new Texture('./media/offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
     32 // layers
 );
 
 // State
-const cars = [];
-
 class Car {
     constructor(id, x, y) {
         this.id;
@@ -41,54 +48,24 @@ class Car {
 	}
 }
 
-const center = 1024/2;
-cars.push(new Car(cars.length, center, center));
-cars.push(new Car(cars.length, center-50, center-50));
+const cars = [];
+for (let i = 0; i < 20; i++) cars.push(new Car(cars.length, 1500, 1500));
 
-
-const bg = new Texture('./media/bg.png');
-
-function render(callAnimationFrame = false) {
-    
-    const player = cars[0].shape;
-
-    const offsetX = player.x;
-    const offsetY = player.y;
-
-    ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
-    bg.draw(Math.floor(-offsetX), Math.floor(-offsetY), 0, ctx);
-
-    // draw cars
-    for (const car of cars) {
-
-        let x = car.shape.x - offsetX;
-        let y = car.shape.y - offsetY;
-        const angle = 180-car.angle;
-
-        car.model.draw(x, y, angle, ctx);
-    }
-
-    callAnimationFrame && requestAnimationFrame(render);
+// Controls
+const keyboard = new Keyboard();
+const controls = {
+    left: false,
+    right: false,
+    up: false,
+    down: false
 }
-
-function physics() {
-
-    for (const car of cars) {
-
-        car.v.moveObject(car.shape);
-        car.v.applyFriction(0.9);
-    }
-}
-
-function giveGas(car, reverse = false) {
-    const gasForce = new Velocity(0, 1);
-    gasForce.rotate(car.angle);
-    reverse && gasForce.invert();
-    car.v.addVelocity(gasForce);
-}
+keyboard.bindValue('ArrowLeft', v => controls.left = v);
+keyboard.bindValue('ArrowRight', v => controls.right = v);
+keyboard.bindValue('ArrowUp', v => controls.up = v);
+keyboard.bindValue('ArrowDown', v => controls.down = v);
 
 function controller() {
-    const car = cars[0];
+    const car = cars[id];
 
     if (controls.left) {
         car.angle += car.v.getMagnitude()/2;
@@ -102,34 +79,57 @@ function controller() {
     controls.down && giveGas(car, true);
 }
 
-
-const controls = {
-    left: false,
-    right: false,
-    up: false,
-    down: false
+function giveGas(car, reverse = false) {
+    const gasForce = new Velocity(0, 1);
+    gasForce.rotate(car.angle);
+    reverse && gasForce.invert();
+    car.v.addVelocity(gasForce);
 }
 
-const keyboard = new Keyboard();
-keyboard.bindValue('ArrowLeft', v => controls.left = v);
-keyboard.bindValue('ArrowRight', v => controls.right = v);
-keyboard.bindValue('ArrowUp', v => controls.up = v);
-keyboard.bindValue('ArrowDown', v => controls.down = v);
+// Physics
+function physics() {
+    for (const car of cars) {
+        car.v.moveObject(car.shape);
+        car.v.applyFriction(0.9);
+    }
+}
 
+// Render
+function render(callAnimationFrame = false) {
+    callAnimationFrame && requestAnimationFrame(render);
+    if (id == -1) { return; }
+    
+    const player = cars[id].shape;
+
+    const offsetX = player.x;
+    const offsetY = player.y;
+
+    ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
+    bg.draw(Math.floor(-offsetX), Math.floor(-offsetY), 0, ctx);
+
+    // draw cars
+    for (const car of cars) {
+
+        let x = car.shape.x - offsetX;
+        let y = car.shape.y - offsetY;
+        const angle = 180 - car.angle;
+
+        car.model.draw(x, y, angle, ctx);
+    }
+}
+
+// Game Loop
 setInterval(() => {
+    if (id == -1) { return; }
     controller();
     physics();
-
-    giveGas(cars[1]);
-    cars[1].angle += cars[1].v.getMagnitude()/2;
-
-//  messenger.sendMessage({
-//      type: "move",
-//      v: cars[0].v,
-//      shape: cars[0].shape
-//  })
+    messenger.sendMessage({
+        type: "position",
+        id: id,
+        v: cars[id].v,
+        shape: cars[id].shape,
+        angle: cars[id].angle
+    });
 }, 20);
 
 render(true);
-
-globalThis.CARS = cars;
