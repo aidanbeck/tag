@@ -7,7 +7,8 @@ import StackModel from './easel/StackModel.js';
 import { Rectangle, Circle, Point } from './easel/Shape.js'
 
 // API
-const messenger = new Messenger("http://127.0.0.1:8080", "ws://127.0.0.1:8080");
+// const messenger = new Messenger("http://127.0.0.1:8080", "ws://127.0.0.1:8080");
+const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
 let id = -1;
 messenger.addHandler("playerJoin", (data) => {
     id = data.id;
