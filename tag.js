@@ -35,13 +35,34 @@ theatre.shorterDimensionConsistent = true;
 theatre.redraw = render;
 
 // Touch Screen
+let pointerDown = false;
+let pointerStart = { x:0, y:0 };
+
+theatre.addEventListener("pointerdown", (e) => {
+    pointerStart = theatre.getEventCoordinates(event);
+    pointerDown = true;
+});
+theatre.addEventListener("pointerup", (e) => {
+    pointerDown = false;
+    controls.left = false;
+    controls.right = false;
+    controls.up = false;
+    controls.down = false;
+});
+
 theatre.addEventListener("pointermove", (e) => {
+
+    if (!pointerDown) { return; }
+
     let {x, y} = theatre.getEventCoordinates(event);
 
-    if (x < -100) {
+    x = x - pointerStart.x;
+    y = y - pointerStart.y;
+
+    if (x < -10) {
         controls.right = false;
         controls.left = true;
-    } else if (x > 100) {
+    } else if (x > 10) {
         controls.right = true;
         controls.left = false;
     } else {
@@ -49,10 +70,10 @@ theatre.addEventListener("pointermove", (e) => {
         controls.left = false;
     }
 
-    if (y > 200) {
+    if (y > 10) {
         controls.down = true;
         controls.up = false;
-    } else if (y < 100) {
+    } else if (y < -10) {
         controls.down = false;
         controls.up = true;
     } else {
@@ -162,6 +183,13 @@ function render(callAnimationFrame = false) {
         // ctx.beginPath();
         // ctx.arc(x, y, r, 0, 2 * Math.PI);
         // ctx.stroke();
+    }
+
+    // Mobile Joystick
+    if (pointerDown) {
+        ctx.beginPath();
+        ctx.arc(pointerStart.x, pointerStart.y, 10, 0, 2 * Math.PI);
+        ctx.stroke();
     }
     
 }
