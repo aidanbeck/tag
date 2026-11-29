@@ -162,15 +162,32 @@ function physics() {
     }
 }
 
+const camera = {
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+}
+function cameraPhysics() {
+    if (id == -1) { return; }
+
+    const slowness = 7;
+    const lookAhead = 7;
+
+    const horizontalDifference = camera.x - (cars[id].v.x * lookAhead);
+    const verticalDifference = camera.y - (cars[id].v.y * lookAhead);
+
+    camera.x -= horizontalDifference / slowness;
+    camera.y -= verticalDifference / slowness;
+}
+
 // Render
 function render(callAnimationFrame = false) {
     callAnimationFrame && requestAnimationFrame(render);
     if (id == -1) { return; }
     
-    const player = cars[id].shape;
-
-    const offsetX = player.x + cars[id].v.x * 6;
-    const offsetY = player.y + cars[id].v.y * 6;
+    const offsetX = cars[id].shape.x + camera.x;
+    const offsetY = cars[id].shape.y + camera.y;
 
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
@@ -206,6 +223,7 @@ setInterval(() => {
     if (id == -1) { return; }
     controller();
     physics();
+    cameraPhysics();
     messenger.sendMessage({
         type: "position",
         id: id,
