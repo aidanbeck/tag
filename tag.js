@@ -34,6 +34,34 @@ theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
 theatre.redraw = render;
 
+// Touch Screen
+theatre.addEventListener("pointermove", (e) => {
+    let {x, y} = theatre.getEventCoordinates(event);
+
+    if (x < -100) {
+        controls.right = false;
+        controls.left = true;
+    } else if (x > 100) {
+        controls.right = true;
+        controls.left = false;
+    } else {
+        controls.right = false;
+        controls.left = false;
+    }
+
+    if (y > 200) {
+        controls.down = true;
+        controls.up = false;
+    } else if (y < 100) {
+        controls.down = false;
+        controls.up = true;
+    } else {
+        controls.down = false;
+        controls.up = false;
+    }
+
+});
+
 // Assets
 const bg = new Texture('./media/bg.png');
 const offroader = new StackModel(
