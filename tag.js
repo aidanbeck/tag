@@ -125,11 +125,11 @@ function controller() {
     const car = cars[id];
 
     if (controls.left) {
-        car.angle += car.v.getMagnitude()/2;
+        car.angle += car.v.getMagnitude()/3;
     }
 
     if (controls.right) {
-        car.angle -= car.v.getMagnitude()/2;
+        car.angle -= car.v.getMagnitude()/3;
     }
 
     controls.up && giveGas(car);
@@ -137,6 +137,9 @@ function controller() {
 }
 
 function giveGas(car, reverse = false) {
+    const magnitude = car.v.getMagnitude();
+    if (magnitude > 10) { return; } // speed limit
+
     const gasForce = new Velocity(0, 1);
     gasForce.rotate(car.angle);
     reverse && gasForce.invert();
