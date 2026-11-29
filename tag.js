@@ -114,8 +114,8 @@ function render(callAnimationFrame = false) {
     
     const player = cars[id].shape;
 
-    const offsetX = player.x;
-    const offsetY = player.y;
+    const offsetX = player.x + cars[id].v.x*6;
+    const offsetY = player.y + cars[id].v.y*6;
 
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
     bg.draw(Math.floor(-offsetX), Math.floor(-offsetY), 0, ctx);
