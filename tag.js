@@ -12,7 +12,8 @@ const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewe
 let id = -1;
 messenger.addHandler("playerJoin", (data) => {
     id = data.id;
-    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
+    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500 + Math.random() * 500, 1500 + Math.random() * 500)); }
+    cars[id].active = true;
 });
 
 messenger.addHandler("position", (data) => {
@@ -23,6 +24,8 @@ messenger.addHandler("position", (data) => {
     cars[data.id].angle = data.angle;
     cars[data.id].v.x = data.v.x;
     cars[data.id].v.y = data.v.y;
+
+    cars[data.id].active = true;
 });
 
 // Theatre Setup
@@ -94,10 +97,11 @@ const offroader = new StackModel(
 class Car {
     constructor(id, x, y) {
         this.id;
-        this.shape = new Circle(id * 50, y, 20);
+        this.shape = new Circle(x, y, 20);
         this.v = new Velocity(0,0);
         this.angle = id;
         this.model = offroader
+        this.active = false;
 	}
 }
 
@@ -142,6 +146,8 @@ function giveGas(car, reverse = false) {
 // Physics
 function physics() {
     for (const car of cars) {
+        if (!car.active) { continue; }
+
         car.v.moveObject(car.shape);
         car.v.applyFriction(0.9);
 
@@ -172,6 +178,7 @@ function render(callAnimationFrame = false) {
 
     // draw cars
     for (const car of cars) {
+        if (!car.active) { continue; }
 
         let x = car.shape.x - offsetX;
         let y = car.shape.y - offsetY;
