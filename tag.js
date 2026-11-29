@@ -18,7 +18,8 @@ messenger.addHandler("playerJoin", (data) => {
 messenger.addHandler("position", (data) => {
     if (data.id == id) { return; } // don't update own position
     while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
-    cars[data.id].shape = data.shape;
+    cars[data.id].shape.x = data.shape.x;
+    cars[data.id].shape.y = data.shape.y;
     cars[data.id].angle = data.angle;
     cars[data.id].v.x = data.v.x;
     cars[data.id].v.y = data.v.y;
@@ -44,15 +45,15 @@ const offroader = new StackModel(
 class Car {
     constructor(id, x, y) {
         this.id;
-        this.shape = new Circle(x, y, 8);
+        this.shape = new Circle(id * 50, y, 20);
         this.v = new Velocity(0,0);
-        this.angle = 0;
+        this.angle = id;
         this.model = offroader
 	}
 }
 
 const cars = [];
-cars.push(new Car(cars.length, 1500, 1500));
+cars.push(new Car(cars.length, 0, 1500));
 
 // Controls
 const keyboard = new Keyboard();
@@ -94,6 +95,15 @@ function physics() {
     for (const car of cars) {
         car.v.moveObject(car.shape);
         car.v.applyFriction(0.9);
+
+        if (car.shape.overlaps(cars[id].shape)) {
+            const collision = new Velocity(0, 5);
+            collision.pointTowards(car.shape, cars[id].shape);
+            cars[id].v.addVelocity(collision);
+            collision.invert();
+            car.v.addVelocity(collision);
+        }
+
     }
 }
 
@@ -115,10 +125,16 @@ function render(callAnimationFrame = false) {
 
         let x = car.shape.x - offsetX;
         let y = car.shape.y - offsetY;
+        const r = car.shape.r
         const angle = 180 - car.angle;
 
         car.model.draw(x, y, angle, ctx);
+        
+        // ctx.beginPath();
+        // ctx.arc(x, y, r, 0, 2 * Math.PI);
+        // ctx.stroke();
     }
+    
 }
 
 // Game Loop
