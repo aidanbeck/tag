@@ -12,10 +12,12 @@ const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewe
 let id = -1;
 messenger.addHandler("playerJoin", (data) => {
     id = data.id;
+    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
 });
 
 messenger.addHandler("position", (data) => {
     if (data.id == id) { return; } // don't update own position
+    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
     cars[data.id].shape = data.shape;
     cars[data.id].angle = data.angle;
     cars[data.id].v.x = data.v.x;
@@ -50,7 +52,7 @@ class Car {
 }
 
 const cars = [];
-for (let i = 0; i < 20; i++) cars.push(new Car(cars.length, 1500, 1500));
+cars.push(new Car(cars.length, 1500, 1500));
 
 // Controls
 const keyboard = new Keyboard();
