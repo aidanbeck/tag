@@ -109,7 +109,7 @@ const cars = [];
 cars.push(new Car(cars.length, 0, 1500));
 
 const shapes = [];
-shapes.push(new Rectangle(1500, 1200, 200, 200));
+// shapes.push(new Rectangle(1500, 1200, 200, 200));
 shapes.push(new Triangle(1950, 1700, -825, 1250));
 
 // Controls
@@ -118,12 +118,14 @@ const controls = {
     left: false,
     right: false,
     up: false,
-    down: false
+    down: false,
+    drawShapes: false
 }
 keyboard.bindValue('ArrowLeft', v => controls.left = v);
 keyboard.bindValue('ArrowRight', v => controls.right = v);
 keyboard.bindValue('ArrowUp', v => controls.up = v);
 keyboard.bindValue('ArrowDown', v => controls.down = v);
+keyboard.bindLogic('Control', () => { controls.drawShapes = !controls.drawShapes });
 
 function controller() {
     const car = cars[id];
@@ -161,6 +163,7 @@ function physics() {
         car.v.moveObject(car.shape);
         car.v.applyFriction(0.9);
 
+        // Car - Car Collisions
         if (car.shape.overlaps(cars[id].shape)) {
             const collision = new Velocity(0, 5);
             collision.pointTowards(car.shape, cars[id].shape);
@@ -169,10 +172,23 @@ function physics() {
             car.v.addVelocity(collision);
         }
 
+        // Car - World Collisions
         for (const shape of shapes) {
             if (shape.overlaps(car.shape)) {
+
+                const newX = car.shape.x;
+                const newY = car.shape.y;
+
                 car.shape.x = initialX;
+                car.shape.y = newY;
+                if (!shape.overlaps(car.shape)) { continue; }
+
+                car.shape.x = newX;
                 car.shape.y = initialY;
+                if (!shape.overlaps(car.shape)) { continue; }
+
+                car.shape.y = initialY;
+                car.shape.x = initialX;
             }
         }
 
@@ -212,6 +228,7 @@ function render(callAnimationFrame = false) {
 
     // Shape Outlines (Debug)
     for (const shape of shapes) {
+        if (!controls.drawShapes) { continue; }
         ctx.fillStyle = `rgba(255, 50, 50, 0.4)`;
         for (const car of cars) {
             if (shape.overlaps(car.shape) && car.active){
@@ -249,9 +266,11 @@ function render(callAnimationFrame = false) {
 
         car.model.draw(x, y, angle, ctx);
         
-        // ctx.beginPath();
-        // ctx.arc(x, y, r, 0, 2 * Math.PI);
-        // ctx.stroke();
+        if (controls.drawShapes) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
     }
 
     // Mobile Joystick
