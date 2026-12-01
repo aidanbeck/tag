@@ -155,6 +155,9 @@ function physics() {
     for (const car of cars) {
         if (!car.active) { continue; }
 
+        const initialX = car.shape.x;
+        const initialY = car.shape.y;
+
         car.v.moveObject(car.shape);
         car.v.applyFriction(0.9);
 
@@ -164,6 +167,13 @@ function physics() {
             cars[id].v.addVelocity(collision);
             collision.invert();
             car.v.addVelocity(collision);
+        }
+
+        for (const shape of shapes) {
+            if (shape.overlaps(car.shape)) {
+                car.shape.x = initialX;
+                car.shape.y = initialY;
+            }
         }
 
     }
