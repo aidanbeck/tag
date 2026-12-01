@@ -24,20 +24,25 @@ class Shape {
 
     rectanglesOverlap(rectangleA, rectangleB) {
         
-        // this could be done beforehand? could it be unneeded>?
-        let leftRectangle = rectangleA;
-        let rightRectangle = rectangleB;
-        let topRectangle = rectangleA;
-        let bottomRectangle = rectangleB;
+        let leftRectangle;
+        let rightRectangle;
+        let topRectangle;
+        let bottomRectangle;
 
         if (rectangleA.x > rectangleB.x) {
             leftRectangle = rectangleB;
             rightRectangle = rectangleA;
+        } else {
+            leftRectangle = rectangleA;
+            rightRectangle = rectangleB;
         }
 
         if (rectangleA.y > rectangleB.y) {
             topRectangle = rectangleB;
             bottomRectangle = rectangleA;
+        } else {
+            topRectangle = rectangleA;
+            bottomRectangle = rectangleB;
         }
 
         const horizontalOverlap = leftRectangle.x + leftRectangle.w >= rightRectangle.x;
@@ -95,6 +100,42 @@ class Shape {
         if (this.pointCircleOverlap({x: rectangle.x + rectangle.w, y: rectangle.y}, circle)) { return true; } // top right corner
         if (this.pointCircleOverlap({x: rectangle.x, y: rectangle.y + rectangle.h}, circle)) { return true; } // bottom left corner
         if (this.pointCircleOverlap({x: rectangle.x + rectangle.w, y: rectangle.y + rectangle.h}, circle)) { return true; } // bottom left corner
+
+        return false;
+    }
+
+    pointTriangleOverlap(point, triangle) {
+
+        // I allow triangles to have negative widths and heights to represent rotations.
+        // Because of this, the bounding box collision has to be more complicated than a rectangle's, which I normalize to always have positive dimensions.
+        // In the future, it might make sense to allow rectangles to have negative dimensions as well.
+        
+        let horizontalOverlap;
+        let verticalOverlap;
+
+        if (triangle.w > 0) {
+            horizontalOverlap = point.x >= triangle.x && point.x <= triangle.x + triangle.w;
+        } else {
+            horizontalOverlap = point.x <= triangle.x && point.x >= triangle.x + triangle.w;
+        }
+        
+        if (triangle.h > 0) {
+            verticalOverlap = point.y >= triangle.y && point.y <= triangle.y + triangle.h;
+        } else {
+            verticalOverlap = point.y <= triangle.y && point.y >= triangle.y + triangle.h;
+        }
+
+        // If beyond rectangular bounds, it can't be a collision.
+        if (!horizontalOverlap || !verticalOverlap) { return false; }
+
+        const relativePointX = point.x - triangle.x;
+        const relativePointY = point.y - triangle.y;
+        const slope = triangle.h / triangle.w;
+
+        const hypotenusePointY = slope * relativePointX + 0;
+
+        if (hypotenusePointY >= relativePointY && triangle.h > 0) { return true;}
+        if (hypotenusePointY <= relativePointY && triangle.h < 0) { return true;}
 
         return false;
     }
@@ -158,4 +199,19 @@ class Rectangle extends Shape {
     }
 }
 
-export { Point, Circle, Rectangle };
+class Triangle extends Shape {
+    constructor(x, y, w, h) {
+        super(x, y);
+        this.w = w;
+        this.h = h;
+    }
+
+    overlaps(otherShape) {
+        if (this == otherShape) { return; }
+        if (otherShape instanceof Point) { return this.pointTriangleOverlap(otherShape, this); }
+        if (otherShape instanceof Circle) { return this.pointTriangleOverlap(otherShape, this); }
+        // TODO support other collision types
+    }
+}
+
+export { Point, Circle, Rectangle, Triangle };
