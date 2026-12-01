@@ -4,7 +4,7 @@ import Texture from './easel/Texture.js';
 import Velocity from './easel/Velocity.js';
 import Keyboard from './easel/Keyboard.js';
 import StackModel from './easel/StackModel.js';
-import { Rectangle, Circle, Point } from './easel/Shape.js'
+import { Rectangle, Circle, Point, Triangle } from './easel/Shape.js'
 
 // API
 // const messenger = new Messenger("http://127.0.0.1:8080", "ws://127.0.0.1:8080");
@@ -108,6 +108,10 @@ class Car {
 const cars = [];
 cars.push(new Car(cars.length, 0, 1500));
 
+const shapes = [];
+shapes.push(new Rectangle(1500, 1200, 200, 200));
+shapes.push(new Triangle(1950, 1700, -825, 1250));
+
 // Controls
 const keyboard = new Keyboard();
 const controls = {
@@ -195,6 +199,34 @@ function render(callAnimationFrame = false) {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
     bg.draw(Math.floor(-offsetX), Math.floor(-offsetY), 0, ctx);
+
+    // Shape Outlines (Debug)
+    for (const shape of shapes) {
+        ctx.fillStyle = `rgba(255, 50, 50, 0.4)`;
+        for (const car of cars) {
+            if (shape.overlaps(car.shape) && car.active){
+                ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
+            }
+        }
+
+         if (shape instanceof Circle) {
+            ctx.arc(shape.x - offsetX, shape.y - offsetY, shape.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        if (shape instanceof Rectangle) {
+            ctx.fillRect(shape.x - offsetX, shape.y - offsetY, shape.w, shape.h);
+        }
+        if (shape instanceof Triangle) {
+            ctx.beginPath();
+            const x = shape.x - offsetX;
+            const y = shape.y - offsetY;
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + shape.w, y);
+            ctx.lineTo(x + shape.w, y + shape.h);
+            ctx.lineTo(x, y);
+            ctx.fill();
+        }
+    }
 
     // draw cars
     for (const car of cars) {
