@@ -4,6 +4,7 @@ import Texture from './easel/Texture.js';
 import Velocity from './easel/Velocity.js';
 import Keyboard from './easel/Keyboard.js';
 import StackModel from './easel/StackModel.js';
+import { Deck, Card } from './easel/Card.js';
 import { Rectangle, Circle, Point, Triangle } from './easel/Shape.js'
 
 // API
@@ -35,55 +36,71 @@ const ctx = theatre.ctx;
 theatre.origin = "CENTER";
 theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
-theatre.redraw = render;
+theatre.redraw = () => {
 
-// Touch Screen
-let pointerDown = false;
-let pointerStart = { x:0, y:0 };
+    // UI Card Y adjustment
+    const buttonY = theatre.canvas.height / 2 - 115;
+    leftButton.y = buttonY;
+    rightButton.y = buttonY;
+    downButton.y = buttonY + 25;
+    upButton.y = buttonY + 25 - 75 - 15;
 
+    render();
+};
+
+// UI Deck
+const buttons = new Deck();
+const leftButton = new Card(-200 + 15, 0, 100, 100, null,
+    (ctx) => { controls.left = !controls.left; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.left) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(leftButton.x, leftButton.y, leftButton.w, leftButton.h);
+    }
+);
+const rightButton = new Card(-100 + 30, 0, 100, 100, null,
+    (ctx) => { controls.right = !controls.right; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.right) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(rightButton.x, rightButton.y, rightButton.w, rightButton.h);
+    }
+);
+const downButton = new Card(100 - 15, 0, 100, 75, null,
+    (ctx) => { controls.down = !controls.down; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.down) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(downButton.x, downButton.y, downButton.w, downButton.h);
+    }
+);
+const upButton = new Card(100 - 15, 0, 100, 75, null,
+    (ctx) => { controls.up = !controls.up; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.up) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(upButton.x, upButton.y, upButton.w, upButton.h);
+    }
+);
+
+buttons.cards = [leftButton, rightButton, upButton, downButton];
+
+// Pointer Listeners
 theatre.addEventListener("pointerdown", (e) => {
-    pointerStart = theatre.getEventCoordinates(event);
-    pointerDown = true;
+    let {x, y} = theatre.getEventCoordinates(event);
+    buttons.click(x, y, theatre.ctx);
 });
 theatre.addEventListener("pointerup", (e) => {
-    pointerDown = false;
-    controls.left = false;
-    controls.right = false;
-    controls.up = false;
-    controls.down = false;
-});
-
-theatre.addEventListener("pointermove", (e) => {
-
-    if (!pointerDown) { return; }
-
     let {x, y} = theatre.getEventCoordinates(event);
-
-    x = x - pointerStart.x;
-    y = y - pointerStart.y;
-
-    if (x < -10) {
-        controls.right = false;
-        controls.left = true;
-    } else if (x > 10) {
-        controls.right = true;
-        controls.left = false;
-    } else {
-        controls.right = false;
-        controls.left = false;
-    }
-
-    if (y > 10) {
-        controls.down = true;
-        controls.up = false;
-    } else if (y < -10) {
-        controls.down = false;
-        controls.up = true;
-    } else {
-        controls.down = false;
-        controls.up = false;
-    }
-
+    buttons.click(x, y, theatre.ctx); // should handle upclicks
+});
+theatre.addEventListener("pointermove", (e) => {
+    let {x, y} = theatre.getEventCoordinates(event);
+    buttons.hover(x, y, theatre.ctx);
 });
 
 // Assets
@@ -230,11 +247,6 @@ function render(callAnimationFrame = false) {
     for (const shape of shapes) {
         if (!controls.drawShapes) { continue; }
         ctx.fillStyle = `rgba(255, 50, 50, 0.4)`;
-        for (const car of cars) {
-            if (shape.overlaps(car.shape) && car.active){
-                ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
-            }
-        }
 
          if (shape instanceof Circle) {
             ctx.arc(shape.x - offsetX, shape.y - offsetY, shape.r, 0, Math.PI * 2);
@@ -273,13 +285,8 @@ function render(callAnimationFrame = false) {
         }
     }
 
-    // Mobile Joystick
-    if (pointerDown) {
-        ctx.beginPath();
-        ctx.arc(pointerStart.x, pointerStart.y, 10, 0, 2 * Math.PI);
-        ctx.stroke();
-    }
-    
+    ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
+    theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
 }
 
 // Game Loop

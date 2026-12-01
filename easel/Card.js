@@ -25,7 +25,7 @@ class Deck {
 
     render(ctx) {
 
-        this.texture.draw(0, 0, this.frame, ctx);
+        this.texture && this.texture.draw(0, 0, this.frame, ctx);
 
         for (let card of this.cards) {
             card.texture && card.texture.draw(card.x, card.y, card.frame, ctx);
