@@ -162,16 +162,16 @@ class Shape {
 
 
         // Move point up or down by circle's radius, depending on the triangle slope
-        // const point = { x: circle.x, y: circle.y };
-        // if (triangle.h > 0 && circle.y > triangle.y) {
-        //     point.y -= circle.r;
-        // }
+        const point = { x: circle.x, y: circle.y };
+        if (triangle.h > 0 && circle.y > triangle.y) {
+            point.y -= circle.r;
+        }
 
-        // if (triangle.h < 0 && circle.y < triangle.y) {
-        //     point.y += circle.r;
-        // }
+        if (triangle.h < 0 && circle.y < triangle.y) {
+            point.y += circle.r;
+        }
 
-        return this.pointTriangleOverlap(circle, triangle);
+        return this.pointTriangleOverlap(point, triangle);
     }
 
     distance(pointA, pointB) {
