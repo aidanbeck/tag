@@ -1,0 +1,108 @@
+import Theatre from '../easel/Theatre.js';
+import Keyboard from '../easel/Keyboard.js';
+import { Deck, Card } from '../easel/Card.js';
+
+// Theatre Setup
+const canvasElement = document.getElementById("theatre");
+const theatre = new Theatre(canvasElement, 400, 400);
+const ctx = theatre.ctx;
+theatre.origin = "CENTER";
+theatre.makeFullScreen();
+theatre.shorterDimensionConsistent = true;
+theatre.redraw = () => {
+
+    // UI Card Y adjustment
+    const buttonY = theatre.canvas.height / 2 - 115;
+    leftButton.y = buttonY;
+    rightButton.y = buttonY;
+    downButton.y = buttonY + 25;
+    upButton.y = buttonY + 25 - 75 - 15;
+
+    render();
+};
+
+// UI Deck
+const buttons = new Deck();
+const leftButton = new Card(-200 + 15, 0, 100, 100, null,
+    (ctx) => { controls.left = !controls.left; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.left) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(leftButton.x, leftButton.y, leftButton.w, leftButton.h);
+    }
+);
+const rightButton = new Card(-100 + 30, 0, 100, 100, null,
+    (ctx) => { controls.right = !controls.right; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.right) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(rightButton.x, rightButton.y, rightButton.w, rightButton.h);
+    }
+);
+const downButton = new Card(100 - 15, 0, 100, 75, null,
+    (ctx) => { controls.down = !controls.down; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.down) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(downButton.x, downButton.y, downButton.w, downButton.h);
+    }
+);
+const upButton = new Card(100 - 15, 0, 100, 75, null,
+    (ctx) => { controls.up = !controls.up; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.up) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(upButton.x, upButton.y, upButton.w, upButton.h);
+    }
+);
+
+buttons.cards = [leftButton, rightButton, upButton, downButton];
+
+// Pointer Listeners
+theatre.addEventListener("pointerdown", (e) => {
+    let {x, y} = theatre.getEventCoordinates(event);
+    buttons.click(x, y, theatre.ctx);
+});
+theatre.addEventListener("pointerup", (e) => {
+    let {x, y} = theatre.getEventCoordinates(event);
+    buttons.click(x, y, theatre.ctx); // should handle upclicks
+});
+theatre.addEventListener("pointermove", (e) => {
+    let {x, y} = theatre.getEventCoordinates(event);
+    buttons.hover(x, y, theatre.ctx);
+});
+
+
+// Keyboard Controls
+const keyboard = new Keyboard();
+const controls = {
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    drawShapes: false
+}
+keyboard.bindValue('ArrowLeft', v => controls.left = v);
+keyboard.bindValue('ArrowRight', v => controls.right = v);
+keyboard.bindValue('ArrowUp', v => controls.up = v);
+keyboard.bindValue('ArrowDown', v => controls.down = v);
+keyboard.bindLogic('Control', () => { controls.drawShapes = !controls.drawShapes });
+
+function controller() {
+    const car = cars[id];
+
+    if (controls.left) {
+        car.angle += car.v.getMagnitude()/3;
+    }
+
+    if (controls.right) {
+        car.angle -= car.v.getMagnitude()/3;
+    }
+
+    controls.up && giveGas(car);
+    controls.down && giveGas(car, true);
+}

@@ -1,4 +1,4 @@
-import Switchboard from './easel/Switchboard.js';
+import Switchboard from '../easel/Switchboard.js';
 
 export default class TagServer {
 
