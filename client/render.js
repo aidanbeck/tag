@@ -1,4 +1,5 @@
 import Texture from '../easel/Texture.js'
+import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 import { theatre, ctx } from './ui.js';
 
 const bg = new Texture('./media/bg.png');

@@ -2,7 +2,6 @@
 import Texture from '../easel/Texture.js';
 import Velocity from '../easel/Velocity.js';
 import StackModel from '../easel/StackModel.js';
-
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 
 const offroader = new StackModel(
@@ -51,42 +50,41 @@ class Car {
     }
 
     applyPhysics(cars, shapes) {
-
-        if (!this.active) { return; }
-        
         const initialX = this.shape.x;
         const initialY = this.shape.y;
 
         this.v.moveObject(this.shape);
         this.v.applyFriction(0.9);
 
-        // Car - PlayerCar Collisions (Each car only handles it's own direct collisions, at least for now)
-        // if (this.shape.overlaps(playerCar.shape)) {
-        //     const collision = new Velocity(0, 5);
-        //     collision.pointTowards(this.shape, playerCar.shape);
-        //     playerCar.v.addVelocity(collision);
-        //     collision.invert();
-        //     this.v.addVelocity(collision);
-        // }
+        // Car Collisions
 
-        // Car - World Collisions
+        for (const car of cars) {
+            if (!car.active || !this.shape.overlaps(car.shape)) { continue; } // does not collide
+
+            const collision = new Velocity(0, 5);
+            collision.pointTowards(car.shape, this.shape); // swap?
+            this.v.addVelocity(collision);
+            collision.invert();
+            car.v.addVelocity(collision);
+        }
+
+        // World Collisions
         for (const shape of shapes) {
-            if (shape.overlaps(this.shape)) {
+            if (!shape.overlaps(this.shape)) { continue; } // does not collide
 
-                const newX = this.shape.x;
-                const newY = this.shape.y;
+            const newX = this.shape.x;
+            const newY = this.shape.y;
 
-                this.shape.x = initialX;
-                this.shape.y = newY;
-                if (!shape.overlaps(this.shape)) { continue; }
+            this.shape.x = initialX;
+            this.shape.y = newY;
+            if (!shape.overlaps(this.shape)) { continue; }
 
-                this.shape.x = newX;
-                this.shape.y = initialY;
-                if (!shape.overlaps(this.shape)) { continue; }
+            this.shape.x = newX;
+            this.shape.y = initialY;
+            if (!shape.overlaps(this.shape)) { continue; }
 
-                this.shape.y = initialY;
-                this.shape.x = initialX;
-            }
+            this.shape.y = initialY;
+            this.shape.x = initialX;
         }
     }
 }

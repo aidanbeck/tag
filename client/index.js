@@ -31,7 +31,7 @@ setInterval(() => {
 }, 20);
 
 function renderLoop() {
-    render(cars, shapes, PLAYER.camera);
+    render(cars, shapes, PLAYER.camera, controls.drawShapes);
     requestAnimationFrame(renderLoop);
 }
 renderLoop();
