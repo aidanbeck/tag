@@ -160,6 +160,16 @@ class Shape {
         if (negativePositive && (circleBelow || circleLeft)) { return true; }
         if (positivePositive && (circleBelow || circleRight)) { return true; }
 
+        // Collides with corners
+        if (
+            this.pointCircleOverlap(triangle, circle) ||
+            this.pointCircleOverlap({ x: triangle.x + triangle.w, y: triangle.y}, circle) ||
+            this.pointCircleOverlap({ x: triangle.x + triangle.w, y: triangle.y + triangle.h}, circle)
+        ) {
+            console.log(true);
+            return true;
+        }
+
         //  |\
         // o| \r
         //  |__\x,y
