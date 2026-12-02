@@ -140,6 +140,40 @@ class Shape {
         return false;
     }
 
+    circleTriangleOverlap(circle, triangle) {
+        // Check if circle even collides with rectangular boundary
+        if (!this.circleRectangleOverlap(circle, triangle.getRectangularBoundary())) { return false; }
+
+        const negativeNegative = triangle.w < 0 && triangle.h < 0; //  |_  \
+        const positiveNegative = triangle.w > 0 && triangle.h < 0; //  _|  /
+        const negativePositive = triangle.w < 0 && triangle.h > 0; //  |‾  /
+        const positivePositive = triangle.w > 0 && triangle.h > 0; //  ‾|  \
+
+        const circleAbove = circle.y > triangle.y;
+        const circleBelow = circle.y < triangle.y;
+        const circleLeft = circle.x < triangle.x + triangle.w;
+        const circleRight = circle.x > triangle.x + triangle.w;
+
+        // Collides with flat edges
+        if (negativeNegative && (circleAbove || circleLeft)) { return true; }
+        if (positiveNegative && (circleAbove || circleRight)) { return true; }
+        if (negativePositive && (circleBelow || circleLeft)) { return true; }
+        if (positivePositive && (circleBelow || circleRight)) { return true; }
+
+
+        // Move point up or down by circle's radius, depending on the triangle slope
+        // const point = { x: circle.x, y: circle.y };
+        // if (triangle.h > 0 && circle.y > triangle.y) {
+        //     point.y -= circle.r;
+        // }
+
+        // if (triangle.h < 0 && circle.y < triangle.y) {
+        //     point.y += circle.r;
+        // }
+
+        return this.pointTriangleOverlap(circle, triangle);
+    }
+
     distance(pointA, pointB) {
         const distanceX = pointA.x - pointB.x;
         const distanceY = pointA.y - pointB.y;
@@ -156,6 +190,7 @@ class Point extends Shape {
         if (otherShape instanceof Point) { return this.pointCircleOverlap(this, otherShape); }
         if (otherShape instanceof Circle) { return this.pointCircleOverlap(this, otherShape); }
         if (otherShape instanceof Rectangle) { return this.pointRectangleOverlap(this, otherShape); }
+        if (otherShape instanceof Triangle) { return this.pointTriangleOverlap(this, otherShape); }
     }
 }
 
@@ -169,6 +204,7 @@ class Circle extends Shape {
         if (otherShape instanceof Point) { return this.pointCircleOverlap(otherShape, this); }
         if (otherShape instanceof Circle) { return this.circlesOverlap(this, otherShape); }
         if (otherShape instanceof Rectangle) { return this.circleRectangleOverlap(this, otherShape); }
+        if (otherShape instanceof Circle) { return this.circleTriangleOverlap(this, otherShape); }
     }
 }
 
@@ -196,6 +232,7 @@ class Rectangle extends Shape {
         if (otherShape instanceof Point) { return this.pointRectangleOverlap(otherShape, this); }
         if (otherShape instanceof Circle) { return this.circleRectangleOverlap(otherShape, this); }
         if (otherShape instanceof Rectangle) { return this.rectanglesOverlap(this, otherShape); }
+        // TODO triangle support
     }
 }
 
@@ -206,12 +243,33 @@ class Triangle extends Shape {
         this.h = h;
     }
 
+    getRectangularBoundary() {
+
+        let x = this.x;
+        let y = this.y;
+        let w = this.w;
+        let h = this.h;
+
+        if (this.w < 0) {
+            x += this.w;
+            w = -this.w;
+        }
+        if (this.h < 0) {
+            y += this.h;
+            h = -this.h;
+        }
+        return { x, y, w, h}
+    }
+
+
     overlaps(otherShape) {
         if (this == otherShape) { return; }
         if (otherShape instanceof Point) { return this.pointTriangleOverlap(otherShape, this); }
-        if (otherShape instanceof Circle) { return this.pointTriangleOverlap(otherShape, this); }
-        // TODO support other collision types
+        if (otherShape instanceof Circle) { return this.circleTriangleOverlap(otherShape, this); }
+        // TODO Rectangle Support
+        // TODO Triangle Support
     }
+
 }
 
 export { Point, Circle, Rectangle, Triangle };
