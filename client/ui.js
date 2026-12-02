@@ -1,6 +1,7 @@
 import Theatre from '../easel/Theatre.js';
 import Keyboard from '../easel/Keyboard.js';
 import { Deck, Card } from '../easel/Card.js';
+import { mouseDown, mouseMove, mouseUp } from './layout.js'
 
 // Theatre Setup
 const canvasElement = document.getElementById("theatre");
@@ -65,15 +66,15 @@ buttons.cards = [leftButton, rightButton, upButton, downButton];
 // Pointer Listeners
 theatre.addEventListener("pointerdown", (e) => {
     let {x, y} = theatre.getEventCoordinates(event);
-    buttons.click(x, y, theatre.ctx);
+    theatre.canvas.height > theatre.canvas.width && buttons.click(x, y, theatre.ctx);
 });
 theatre.addEventListener("pointerup", (e) => {
     let {x, y} = theatre.getEventCoordinates(event);
-    buttons.click(x, y, theatre.ctx); // should handle upclicks
+    theatre.canvas.height > theatre.canvas.width && buttons.click(x, y, theatre.ctx); // should handle upclicks
 });
 theatre.addEventListener("pointermove", (e) => {
     let {x, y} = theatre.getEventCoordinates(event);
-    buttons.hover(x, y, theatre.ctx);
+    theatre.canvas.height > theatre.canvas.width && buttons.hover(x, y, theatre.ctx);
 });
 
 
@@ -84,12 +85,20 @@ const controls = {
     right: false,
     up: false,
     down: false,
-    drawShapes: false
+    drawShapes: false,
+    shift: false
 }
 keyboard.bindValue('ArrowLeft', v => controls.left = v);
 keyboard.bindValue('ArrowRight', v => controls.right = v);
 keyboard.bindValue('ArrowUp', v => controls.up = v);
 keyboard.bindValue('ArrowDown', v => controls.down = v);
+keyboard.bindValue('Shift', v => controls.shift = v);
 keyboard.bindLogic('Control', () => { controls.drawShapes = !controls.drawShapes });
+
+// DEBUG LAYOUT CONTROLS
+theatre.addEventListener("pointerdown", mouseDown);
+theatre.addEventListener("pointermove", mouseMove);
+theatre.addEventListener("pointerup", mouseUp);
+theatre.addEventListener("contextmenu", (e) => e.preventDefault());
 
 export { theatre, ctx, controls }
