@@ -16,6 +16,7 @@ const it_offroader = new StackModel(
 
 class Car {
     constructor(id, x, y) {
+        this.id = id;
         this.shape = new Circle(x, y, 20);
         this.v = new Velocity(0,0);
         this.angle = id;
@@ -26,14 +27,8 @@ class Car {
 	}
 
     control(controls) {
-        if (controls.left) {
-            this.angle += this.v.getMagnitude()/3;
-        }
-
-        if (controls.right) {
-            this.angle -= this.v.getMagnitude()/3;
-        }
-
+        if (controls.left) { this.angle += this.v.getMagnitude()/3; }
+        if (controls.right) { this.angle -= this.v.getMagnitude()/3;}
         controls.up && this.giveGas();
         controls.down && this.giveGas(true);
     }
@@ -57,15 +52,24 @@ class Car {
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
         if (this.shape.overlaps(player.shape) && this != player) {
-            const collision = new Velocity(0, 5);
-            collision.pointTowards(this.shape, player.shape);
-            player.v.addVelocity(collision);
-            collision.invert();
-            this.v.addVelocity(collision);
+            this.collideWithPlayer(player);
         }
 
-        // Collide with Shapes
-        if (this != player) { return; } // only calculate your own collision physics - could be an over optimization.
+        // Collide Main Player with Shapes. 
+        if (this == player) {
+            this.collideWithShapes(shapes, initialX, initialY);
+        }
+    }
+
+    collideWithPlayer(player) {
+        const collision = new Velocity(0, 5);
+        collision.pointTowards(this.shape, player.shape);
+        player.v.addVelocity(collision);
+        collision.invert();
+        this.v.addVelocity(collision);
+    }
+
+    collideWithShapes(shapes, initialX, initialY) {
         for (const shape of shapes) {
             if (!shape.overlaps(this.shape)) { continue; } // does not collide
 
