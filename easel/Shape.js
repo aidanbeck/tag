@@ -166,7 +166,6 @@ class Shape {
             this.pointCircleOverlap({ x: triangle.x + triangle.w, y: triangle.y}, circle) ||
             this.pointCircleOverlap({ x: triangle.x + triangle.w, y: triangle.y + triangle.h}, circle)
         ) {
-            console.log(true);
             return true;
         }
 
@@ -188,7 +187,17 @@ class Shape {
         const o = Math.sin(angle) * circle.r;
 
         const point = { x: circle.x + a, y: circle.y + o};
-        return this.pointTriangleOverlap(point, triangle);
+        const pointCollides = this.pointTriangleOverlap(point, triangle);
+        if (!pointCollides) { return false; }
+
+
+        // return safe location for circle to be
+
+        const slope = triangle.h / triangle.w;
+
+        const hypotenusePointY = slope * (point.x - triangle.x) + 0;
+
+        return {x: point.x - (a*1.2), y: triangle.y + hypotenusePointY - (o*1.5) } // HACK: returns x,y for eligable circle. This can be used to avoid collision jitter.
     }
 
     distance(pointA, pointB) {

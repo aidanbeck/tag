@@ -7,7 +7,7 @@ const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewe
 
 messenger.addHandler("playerJoin", (data) => {
     PLAYER.id = data.id;
-    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500 + Math.random() * 500, 1500 + Math.random() * 500)); }
+    while (data.id >= cars.length) { cars.push(new Car(cars.length, 1000 + Math.random() * 500, 1000 + Math.random() * 500)); }
     cars[data.id].active = true;
 });
 
