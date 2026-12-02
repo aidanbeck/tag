@@ -23,8 +23,11 @@ setInterval(() => {
     if (!PLAYER.id) { return; }
     PLAYER.car = cars[PLAYER.id];
 
-    PLAYER.car.applyPhysics(cars, shapes);
     PLAYER.car.control(controls)
+    for (const car of cars) {
+        if (!car.active) { continue; }
+        car.applyPhysics(shapes, PLAYER.car);
+    }
     PLAYER.camera.applyPhysics(PLAYER.car);
     
     sendPosition(PLAYER.id, PLAYER.car);
