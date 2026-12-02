@@ -1,16 +1,18 @@
 import Messenger from '../easel/Messenger.js'
 
-// const messenger = new Messenger("http://127.0.0.1:8080", "ws://127.0.0.1:8080");
+import { Car } from './Car.js';
+import { PLAYER, cars } from './index.js';
+
 const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
-let id = -1;
+
 messenger.addHandler("playerJoin", (data) => {
-    id = data.id;
+    PLAYER.id = data.id;
     while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500 + Math.random() * 500, 1500 + Math.random() * 500)); }
-    cars[id].active = true;
+    cars[data.id].active = true;
 });
 
 messenger.addHandler("position", (data) => {
-    if (data.id == id) { return; } // don't update own position
+    if (data.id == PLAYER.id) { return; } // don't update own position
     while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
     cars[data.id].shape.x = data.shape.x;
     cars[data.id].shape.y = data.shape.y;
@@ -20,3 +22,15 @@ messenger.addHandler("position", (data) => {
 
     cars[data.id].active = true;
 });
+
+function sendPosition(id, car) {
+    messenger.sendMessage({
+        type: "position",
+        id: id,
+        v: car.v,
+        shape: car.shape,
+        angle: car.angle
+    });
+}
+
+export { sendPosition }

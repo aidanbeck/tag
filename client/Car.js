@@ -1,4 +1,9 @@
-// Models
+
+import Texture from '../easel/Texture.js';
+import Velocity from '../easel/Velocity.js';
+import StackModel from '../easel/StackModel.js';
+
+import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 
 const offroader = new StackModel(
     new Texture('./media/it_offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
@@ -9,9 +14,6 @@ const it_offroader = new StackModel(
     new Texture('./media/it_offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
     32 // layers
 );
-
-
-// Game Objects
 
 class Car {
     constructor(id, x, y) {
@@ -25,6 +27,19 @@ class Car {
         this.maxVelocity = 10;
 	}
 
+    control(controls) {
+        if (controls.left) {
+            this.angle += this.v.getMagnitude()/3;
+        }
+
+        if (controls.right) {
+            this.angle -= this.v.getMagnitude()/3;
+        }
+
+        controls.up && this.giveGas();
+        controls.down && this.giveGas(true);
+    }
+
     giveGas(reverse = false) {
         const magnitude = this.v.getMagnitude();
         if (magnitude > this.maxVelocity) { return; }
@@ -35,24 +50,24 @@ class Car {
         this.v.addVelocity(gasForce);
     }
 
-    applyPhysics(playerCar, shapes) {
+    applyPhysics(cars, shapes) {
 
         if (!this.active) { return; }
         
-        const initialX = car.shape.x;
-        const initialY = car.shape.y;
+        const initialX = this.shape.x;
+        const initialY = this.shape.y;
 
-        this.v.moveObject(car.shape);
+        this.v.moveObject(this.shape);
         this.v.applyFriction(0.9);
 
         // Car - PlayerCar Collisions (Each car only handles it's own direct collisions, at least for now)
-        if (this.shape.overlaps(playerCar.shape)) {
-            const collision = new Velocity(0, 5);
-            collision.pointTowards(this.shape, playerCar.shape);
-            playerCar.v.addVelocity(collision);
-            collision.invert();
-            this.v.addVelocity(collision);
-        }
+        // if (this.shape.overlaps(playerCar.shape)) {
+        //     const collision = new Velocity(0, 5);
+        //     collision.pointTowards(this.shape, playerCar.shape);
+        //     playerCar.v.addVelocity(collision);
+        //     collision.invert();
+        //     this.v.addVelocity(collision);
+        // }
 
         // Car - World Collisions
         for (const shape of shapes) {
@@ -76,35 +91,29 @@ class Car {
     }
 }
 
-const cars = [];
-cars.push(new Car(cars.length, 0, 1500));
+class Camera {
+    constructor() {
+        this.x = 0;
+        this.y = 0;
+        this.relativeX = 0;
+        this.relativeY = 0;
+        this.vx = 0;
+        this.vy = 0;
 
-const shapes = [];
-shapes.push(new Rectangle(1500, 1200, 200, 200));
-shapes.push(new Triangle(1950, 1700, -825, 1250));
-
-// Physics
-function physics() {
-    for (const car of cars) {
-        car.applyPhisics(cars, shapes);
+        this.slowness = 7;
+        this.lookAhead = 7;
     }
+    
+    applyPhysics(player) {
+        const horizontalDifference = this.relativeX - (player.v.x * this.lookAhead);
+        const verticalDifference = this.relativeY - (player.v.y * this.lookAhead);
+
+        this.relativeX -= horizontalDifference / this.slowness;
+        this.relativeY -= verticalDifference / this.slowness;
+
+        this.x = player.shape.x + this.relativeX;
+        this.y = player.shape.y + this.relativeY;
+    } 
 }
 
-const camera = {
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-}
-function cameraPhysics() {
-    if (id == -1) { return; }
-
-    const slowness = 7;
-    const lookAhead = 7;
-
-    const horizontalDifference = camera.x - (cars[id].v.x * lookAhead);
-    const verticalDifference = camera.y - (cars[id].v.y * lookAhead);
-
-    camera.x -= horizontalDifference / slowness;
-    camera.y -= verticalDifference / slowness;
-}
+export { Car, Camera }

@@ -1,0 +1,39 @@
+import { Rectangle, Triangle } from '../easel/Shape.js';
+import { Car, Camera } from './Car.js';
+
+import render from './render.js';
+import { sendPosition } from './api.js';
+import { controls } from './ui.js';
+
+const cars = [new Car(0, 0, 1500)];
+const shapes = [
+    new Rectangle(1500, 1200, 200, 200),
+    new Triangle(1950, 1700, -825, 1250)
+];
+
+const PLAYER = {
+    id: null,
+    camera: new Camera(),
+    car: null
+}
+
+// Game Loop
+setInterval(() => {
+    
+    if (!PLAYER.id) { return; }
+    PLAYER.car = cars[PLAYER.id];
+
+    PLAYER.car.applyPhysics(cars, shapes);
+    PLAYER.car.control(controls)
+    PLAYER.camera.applyPhysics(PLAYER.car);
+    
+    sendPosition(PLAYER.id, PLAYER.car);
+}, 20);
+
+function renderLoop() {
+    render(cars, shapes, PLAYER.camera);
+    requestAnimationFrame(renderLoop);
+}
+renderLoop();
+
+export { PLAYER, cars, shapes }

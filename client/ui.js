@@ -18,7 +18,7 @@ theatre.redraw = () => {
     downButton.y = buttonY + 25;
     upButton.y = buttonY + 25 - 75 - 15;
 
-    render();
+    // render();
 };
 
 // UI Deck
@@ -92,17 +92,4 @@ keyboard.bindValue('ArrowUp', v => controls.up = v);
 keyboard.bindValue('ArrowDown', v => controls.down = v);
 keyboard.bindLogic('Control', () => { controls.drawShapes = !controls.drawShapes });
 
-function controller() {
-    const car = cars[id];
-
-    if (controls.left) {
-        car.angle += car.v.getMagnitude()/3;
-    }
-
-    if (controls.right) {
-        car.angle -= car.v.getMagnitude()/3;
-    }
-
-    controls.up && giveGas(car);
-    controls.down && giveGas(car, true);
-}
+export { theatre, ctx, controls }
