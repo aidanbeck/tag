@@ -160,17 +160,24 @@ class Shape {
         if (negativePositive && (circleBelow || circleLeft)) { return true; }
         if (positivePositive && (circleBelow || circleRight)) { return true; }
 
+        //  |\
+        // o| \r
+        //  |__\x,y
+        //    a
 
-        // Move point up or down by circle's radius, depending on the triangle slope
-        const point = { x: circle.x, y: circle.y };
-        if (triangle.h > 0 && circle.y > triangle.y) {
-            point.y -= circle.r;
-        }
+        // our hypotenuse will equal the circle's radius
+        // get angle of perpendicular slope
+        // get A and O from angle and radius
+        // circle.x + A, circle.y + O is the point closest to the triangle
+        // check that point to determine the collision
 
-        if (triangle.h < 0 && circle.y < triangle.y) {
-            point.y += circle.r;
-        }
+        const perpendicularSlope = -triangle.w / triangle.h;
+        let angle = Math.atan(perpendicularSlope);
+        if (triangle.w < 0) { angle += Math.PI } // invert if width is negative, and therefore the slope is to the left of the circle  |_\  |‾/  
+        const a = Math.cos(angle) * circle.r;
+        const o = Math.sin(angle) * circle.r;
 
+        const point = { x: circle.x + a, y: circle.y + o};
         return this.pointTriangleOverlap(point, triangle);
     }
 
