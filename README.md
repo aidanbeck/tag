@@ -8,7 +8,6 @@ a networked browser game— ultimate bumper cars with friends!
 * [x] Mobile Controls
 * [ ] Fine Tune Driving Physics
 * [ ] Tagging & Gameplay Rules
-* [ ] Consolidate Code & Improve Easel Modules
 
 ## Deployment Notes
 * cd tag
