@@ -5,7 +5,7 @@ import StackModel from '../easel/StackModel.js';
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 
 const offroader = new StackModel(
-    new Texture('./media/it_offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
+    new Texture('./media/offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
     32 // layers
 );
 

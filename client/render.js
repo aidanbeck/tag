@@ -1,6 +1,6 @@
 import Texture from '../easel/Texture.js'
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
-import { theatre, ctx } from './ui.js';
+import { theatre, ctx, buttons } from './ui.js';
 
 const bg = new Texture('./media/bg.png');
 
@@ -53,5 +53,5 @@ export default function render(cars, shapes, camera, drawShapes = false) {
     }
 
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
-    // theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
+    theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
 }

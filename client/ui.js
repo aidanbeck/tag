@@ -101,4 +101,4 @@ theatre.addEventListener("pointermove", mouseMove);
 theatre.addEventListener("pointerup", mouseUp);
 theatre.addEventListener("contextmenu", (e) => e.preventDefault());
 
-export { theatre, ctx, controls }
+export { theatre, ctx, controls, buttons }
