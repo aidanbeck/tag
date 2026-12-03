@@ -8,6 +8,8 @@ let tracedShape = null;
 
 function mouseDown(event) {
 
+    if (!controls.drawShapes) { return; }
+
     let {x, y} = theatre.getEventCoordinates(event);
     x += PLAYER.camera.x;
     y += PLAYER.camera.y;
@@ -38,6 +40,8 @@ function mouseDown(event) {
 }
 
 function mouseMove(event) {
+    if (!controls.drawShapes) { return; }
+
 
     let {x, y} = theatre.getEventCoordinates(event);
     x += PLAYER.camera.x;
@@ -50,6 +54,8 @@ function mouseMove(event) {
 }
 
 function mouseUp() {
+    if (!controls.drawShapes) { return; }
+
 
     if (tracedShape instanceof Rectangle) { tracedShape.normalizeDimensions(); }
     // tracedShape && shapes.push(tracedShape);
