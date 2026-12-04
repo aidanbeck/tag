@@ -70,33 +70,16 @@ class Car {
     }
 
     collideWithShapes(shapes, initialX, initialY) {
+        const frameVelocity = new Velocity(this.v.x, this.v.y); 
         for (const shape of shapes) {
-
-            const overlap = shape.overlaps(this.shape);
-            if (!overlap) { continue }
-
-            // hacky hacky hacky- Shapes.js finds relatively safe place to put circle.
-            // Shape does not do this for anything else. maybe it should.
-            if (shape instanceof Triangle && overlap !== true) {
-                this.shape.x = overlap.x;
-                this.shape.y = overlap.y;
-                continue;
+            while (shape.overlaps(this.shape)) {
+                this.shape.x = initialX;
+                this.shape.y = initialY;
+                const newMagnitude = frameVelocity.getMagnitude() * 0.8;
+                frameVelocity.normalize();
+                frameVelocity.setMagnitude(newMagnitude);
+                frameVelocity.moveObject(this.shape);
             }
-
-            const newX = this.shape.x;
-            const newY = this.shape.y;
-
-            this.shape.x = initialX;
-            this.shape.y = newY;
-            if (!shape.overlaps(this.shape)) { continue; }
-
-            this.shape.x = newX;
-            this.shape.y = initialY;
-            if (!shape.overlaps(this.shape)) { continue; }
-
-            this.shape.y = initialY;
-            this.shape.x = initialX;
-            
         }
     }
 }
