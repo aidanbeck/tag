@@ -70,15 +70,20 @@ class Car {
     }
 
     collideWithShapes(shapes, initialX, initialY) {
-        const frameVelocity = new Velocity(this.v.x, this.v.y); 
+        let frameVX = this.v.x;
+        let frameVY = this.v.y;
         for (const shape of shapes) {
             while (shape.overlaps(this.shape)) {
-                this.shape.x = initialX;
                 this.shape.y = initialY;
-                const newMagnitude = frameVelocity.getMagnitude() * 0.8;
-                frameVelocity.normalize();
-                frameVelocity.setMagnitude(newMagnitude);
-                frameVelocity.moveObject(this.shape);
+                this.shape.x = initialX;
+                frameVX *= 0.8;
+                this.shape.x += frameVX;
+            }
+            this.shape.y = initialY + frameVY;
+            while (shape.overlaps(this.shape)) {
+                this.shape.y = initialY + frameVY;
+                frameVY *= 0.8;
+                this.shape.y += frameVY;
             }
         }
     }
