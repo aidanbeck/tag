@@ -44,8 +44,8 @@ class Car {
     }
 
     applyPhysics(shapes, player) {
-        const initialX = this.shape.x;
-        const initialY = this.shape.y;
+        const lastX = this.shape.x;
+        const lastY = this.shape.y;
 
         this.v.moveObject(this.shape);
         this.v.applyFriction(0.9);
@@ -57,7 +57,7 @@ class Car {
 
         // Collide Main Player with Shapes. 
         if (this == player) {
-            this.collideWithShapes(shapes, initialX, initialY);
+            this.collideWithShapes(shapes, lastX, lastY);
         }
     }
 
@@ -69,19 +69,36 @@ class Car {
         this.v.addVelocity(collision);
     }
 
-    collideWithShapes(shapes, initialX, initialY) {
+    collideWithShapes(shapes, lastX, lastY) {
+
         let frameVX = this.v.x;
         let frameVY = this.v.y;
+        
         for (const shape of shapes) {
+            if (!shape.overlaps(this.shape)) { continue; }
+
+            const collidingX = this.shape.x;
+            const collidingY = this.shape.y;
+            let safeX = lastX;
+            let safeY = lastY; 
+            
             while (shape.overlaps(this.shape)) {
-                this.shape.y = initialY;
-                this.shape.x = initialX;
+                this.shape.x = lastX;
+                this.shape.y = lastY;
+                if (Math.abs(frameVX) < 1) {
+                    break;
+                }
                 frameVX *= 0.8;
                 this.shape.x += frameVX;
             }
-            this.shape.y = initialY + frameVY;
+            
+            this.shape.y = collidingY;
+
             while (shape.overlaps(this.shape)) {
-                this.shape.y = initialY + frameVY;
+                this.shape.y = lastY;
+                if (Math.abs(frameVY) < 1) {
+                    break;
+                }
                 frameVY *= 0.8;
                 this.shape.y += frameVY;
             }
