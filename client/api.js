@@ -14,6 +14,9 @@ messenger.addHandler("playerJoin", (data) => {
 
 messenger.addHandler("position", (data) => {
     if (data.id == PLAYER.id) { return; } // don't update own position
+    if (data.id >= cars.length  && cars[PLAYER.id].isIt) {
+        tagCar(null, PLAYER.id); // tell new players if you are it.
+    }
     while (data.id >= cars.length) { cars.push(new Car(cars.length, 1500, 1500)); }
     cars[data.id].shape.x = data.shape.x;
     cars[data.id].shape.y = data.shape.y;
