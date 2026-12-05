@@ -2,6 +2,8 @@ import Theatre from '../easel/Theatre.js';
 import Keyboard from '../easel/Keyboard.js';
 import { Deck, Card } from '../easel/Card.js';
 import { mouseDown, mouseMove, mouseUp } from './layout.js'
+import render from './render.js';
+import { PLAYER, cars, shapes } from './index.js';
 
 // Theatre Setup
 const canvasElement = document.getElementById("theatre");
@@ -16,10 +18,10 @@ theatre.redraw = () => {
     const buttonY = theatre.canvas.height / 2 - 115;
     leftButton.y = buttonY;
     rightButton.y = buttonY;
-    downButton.y = buttonY + 25;
-    upButton.y = buttonY + 25 - 75 - 15;
+    upButton.y = buttonY + 25;
+    downButton.y = buttonY + 25 - 75 - 15;
 
-    // render();
+    render(cars, shapes, PLAYER.camera, controls.drawShapes);
 };
 
 // UI Deck
@@ -42,15 +44,6 @@ const rightButton = new Card(-100 + 30, 0, 100, 100, null,
         ctx.fillRect(rightButton.x, rightButton.y, rightButton.w, rightButton.h);
     }
 );
-const downButton = new Card(100 - 15, 0, 100, 75, null,
-    (ctx) => { controls.down = !controls.down; }, // on click
-    null, // on hover
-    (ctx) => { // on render
-        ctx.fillStyle = `rgba(255,255,255,0.3)`;
-        if (controls.down) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
-        ctx.fillRect(downButton.x, downButton.y, downButton.w, downButton.h);
-    }
-);
 const upButton = new Card(100 - 15, 0, 100, 75, null,
     (ctx) => { controls.up = !controls.up; }, // on click
     null, // on hover
@@ -60,21 +53,32 @@ const upButton = new Card(100 - 15, 0, 100, 75, null,
         ctx.fillRect(upButton.x, upButton.y, upButton.w, upButton.h);
     }
 );
+const downButton = new Card(100 - 15, 0, 100, 75, null,
+    (ctx) => { controls.down = !controls.down; }, // on click
+    null, // on hover
+    (ctx) => { // on render
+        ctx.fillStyle = `rgba(255,255,255,0.3)`;
+        if (controls.down) { ctx.fillStyle = `rgba(255,255,255,0.6)`; }
+        ctx.fillRect(downButton.x, downButton.y, downButton.w, downButton.h);
+    }
+);
 
 buttons.cards = [leftButton, rightButton, upButton, downButton];
 
-// Pointer Listeners
-theatre.addEventListener("pointerdown", (e) => {
-    let {x, y} = theatre.getEventCoordinates(event);
-    theatre.canvas.height > theatre.canvas.width && buttons.click(x, y, theatre.ctx);
+
+// Touch Listeners
+// const enableMobileControls = theatre.canvas.height > theatre.canvas.width;
+theatre.addEventListener("touchstart", (e) => {
+    let {x, y} = theatre.getEventCoordinates(e.changedTouches[0]);
+    buttons.click(x, y, theatre.ctx);
 });
-theatre.addEventListener("pointerup", (e) => {
-    let {x, y} = theatre.getEventCoordinates(event);
-    theatre.canvas.height > theatre.canvas.width && buttons.click(x, y, theatre.ctx); // should handle upclicks
+    theatre.addEventListener("touchend", (e) => {
+    let {x, y} = theatre.getEventCoordinates(e.changedTouches[0]);
+    buttons.click(x, y, theatre.ctx);
 });
-theatre.addEventListener("pointermove", (e) => {
-    let {x, y} = theatre.getEventCoordinates(event);
-    theatre.canvas.height > theatre.canvas.width && buttons.hover(x, y, theatre.ctx);
+    theatre.addEventListener("touchmove", (e) => {
+    let {x, y} = theatre.getEventCoordinates(e.changedTouches[0]);
+    buttons.hover(x, y, theatre.ctx);
 });
 
 
