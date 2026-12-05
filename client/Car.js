@@ -14,6 +14,8 @@ const it_offroader = new StackModel(
     32 // layers
 );
 
+const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
+
 class Car {
     constructor(id, x, y) {
         this.id = id;
@@ -22,7 +24,7 @@ class Car {
         this.angle = id;
         this.model = offroader
         this.active = false;
-        this.username = "jeep";
+        this.username = tempUsernames[id % tempUsernames.length];
         this.maxVelocity = 10;
 	}
 

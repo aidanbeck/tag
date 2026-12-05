@@ -3,12 +3,38 @@ import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 import { theatre, ctx, buttons } from './ui.js';
 
 const bg = new Texture('./media/bg.png');
+const fg = new Texture('./media/fg.png');
 
 export default function render(cars, shapes, camera, drawShapes = false) {    
 
     ctx.imageSmoothingEnabled = false;
+
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
     bg.draw(Math.floor(-camera.x), Math.floor(-camera.y), 0, ctx);
+
+    // draw cars
+    for (const car of cars) {
+        if (!car.active) { continue; }
+
+        let x = car.shape.x - camera.x;
+        let y = car.shape.y - camera.y;
+        const r = car.shape.r
+        const angle = 180 - car.angle;
+
+        car.model.draw(x, y, angle, ctx);
+        
+        if (drawShapes) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+        
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.font = "bold 8pt Arial";
+        ctx.fillText(car.username, x - ctx.measureText(car.username).width / 2, y - 40);
+    }
+
+    fg.draw(Math.floor(-camera.x), Math.floor(-camera.y), 0, ctx);
 
     // Shape Outlines (Debug)
     for (const shape of shapes) {
@@ -33,29 +59,8 @@ export default function render(cars, shapes, camera, drawShapes = false) {
             ctx.fill();
         }
     }
-
-    // draw cars
-    for (const car of cars) {
-        if (!car.active) { continue; }
-
-        let x = car.shape.x - camera.x;
-        let y = car.shape.y - camera.y;
-        const r = car.shape.r
-        const angle = 180 - car.angle;
-
-        car.model.draw(x, y, angle, ctx);
-        
-        if (drawShapes) {
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, 2 * Math.PI);
-            ctx.stroke();
-        }
-        
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        ctx.font = "bold 8pt Arial";
-        ctx.fillText(car.username, x - ctx.measureText(car.username).width / 2, y - 40);
-    }
-
+    
+    // Mobile UI Buttons
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
     theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
 }
