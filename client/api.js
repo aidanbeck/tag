@@ -3,7 +3,8 @@ import Messenger from '../easel/Messenger.js'
 import { Car } from './Car.js';
 import { PLAYER, cars } from './index.js';
 
-const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
+//const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
+const messenger = new Messenger("http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket");
 
 messenger.addHandler("playerJoin", (data) => {
     PLAYER.id = data.id;
@@ -23,6 +24,11 @@ messenger.addHandler("position", (data) => {
     cars[data.id].active = true;
 });
 
+messenger.addHandler("tagCar", (data) => {
+    if (data.oldId) { cars[data.oldId].isIt = false; }
+    if (data.newId) { cars[data.newId].isIt = true; }
+});
+
 function sendPosition(id, car) {
     messenger.sendMessage({
         type: "position",
@@ -33,4 +39,13 @@ function sendPosition(id, car) {
     });
 }
 
-export { sendPosition }
+function tagCar(oldId, newId) {
+    console.log(oldId, newId);
+    messenger.sendMessage({
+        type: "tagCar",
+        oldId: oldId,
+        newId: newId
+    });
+}
+
+export { sendPosition, tagCar }

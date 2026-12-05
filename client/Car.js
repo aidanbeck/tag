@@ -3,6 +3,7 @@ import Texture from '../easel/Texture.js';
 import Velocity from '../easel/Velocity.js';
 import StackModel from '../easel/StackModel.js';
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
+import { tagCar } from './api.js'
 
 const offroader = new StackModel(
     new Texture('./media/offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
@@ -26,6 +27,7 @@ class Car {
         this.active = false;
         this.username = tempUsernames[id % tempUsernames.length];
         this.maxVelocity = 10;
+        this.isIt = false;
 	}
 
     control(controls) {
@@ -46,6 +48,13 @@ class Car {
     }
 
     applyPhysics(shapes, player) {
+
+        if (this.isIt && this.model != it_offroader) {
+            this.model = it_offroader;
+        } else if (!this.isIt && this.model != offroader) {
+            this.model = offroader;
+        }
+
         const lastX = this.shape.x;
         const lastY = this.shape.y;
 
@@ -59,6 +68,9 @@ class Car {
 
         // Collide Main Player with Shapes. 
         if (this == player) {
+            if (this.shape.y < 0) { tagCar(null, this.id); }
+            if (this.shape.y > 4096) { tagCar(this.id, null); }
+
             this.collideWithShapes(shapes, lastX, lastY);
         }
     }
@@ -69,6 +81,12 @@ class Car {
         player.v.addVelocity(collision);
         collision.invert();
         this.v.addVelocity(collision);
+
+        if (player.isIt) {
+            this.isIt = true;
+            player.isIt = false;
+            tagCar(player.id, this.id);
+        }
     }
 
     collideWithShapes(shapes, lastX, lastY) {

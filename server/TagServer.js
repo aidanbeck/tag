@@ -9,6 +9,7 @@ export default class TagServer {
 
         this.switchboard.connectionHandler = this.sendPlayerJoin;
         this.switchboard.addHandler("position", this.position);
+        this.switchboard.addHandler("tagCar", this.tagCar);
     }
 
     sendPlayerJoin = (sessionId) => {
@@ -29,4 +30,11 @@ export default class TagServer {
         });
     }
 
+    tagCar = (data) => {
+        this.switchboard.sendMessageToAll({
+            type: "tagCar",
+            oldId: data.oldId,
+            newId: data.newId
+        });
+    }
 }
