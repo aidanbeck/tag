@@ -3,8 +3,8 @@ import Messenger from '../easel/Messenger.js'
 import { Car } from './Car.js';
 import { PLAYER, cars } from './index.js';
 
-//const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
-const messenger = new Messenger("http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket");
+const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
+// const messenger = new Messenger("http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket");
 
 messenger.addHandler("playerJoin", (data) => {
     PLAYER.id = data.id;
