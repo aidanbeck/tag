@@ -22,7 +22,7 @@ class Car {
         this.angle = id;
         this.model = offroader
         this.active = false;
-
+        this.username = "jeep";
         this.maxVelocity = 10;
 	}
 

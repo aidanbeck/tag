@@ -50,6 +50,10 @@ export default function render(cars, shapes, camera, drawShapes = false) {
             ctx.arc(x, y, r, 0, 2 * Math.PI);
             ctx.stroke();
         }
+        
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.font = "bold 8pt Arial";
+        ctx.fillText(car.username, x - ctx.measureText(car.username).width / 2, y - 40);
     }
 
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
