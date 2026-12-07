@@ -24,11 +24,19 @@ export default function render(cars, shapes, camera, drawShapes = false) {
         car.model.draw(x, y, angle, ctx);
         
         if (drawShapes) {
+            // car hitbox
             ctx.beginPath();
             ctx.arc(x, y, r, 0, 2 * Math.PI);
             ctx.stroke();
+
+            // velocity indicator
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + car.v.x, y + car.v.y);
+            ctx.stroke();
         }
-        
+       
+        // usernames
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         ctx.font = "bold 8pt Arial";
         ctx.fillText(car.username, x - ctx.measureText(car.username).width / 2, y - 40);
