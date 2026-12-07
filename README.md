@@ -1,15 +1,38 @@
 # Car Tag
-a networked browser game— ultimate bumper cars with friends!
+A networked browser game- bumper cars with friends!
 
+Invite users to lobbies with separated context. Each lobby can be customized with a different ruleset and coordinates the physics and state between connected clients.
+
+## Technical Implementation
+* Hosted on Azure but designed to be cloud portable.
+* Leverages Easel, my personal solutions library - [aidanbeck.com/easel](https://aidanbeck.com/easel).
+* Made from scratch. No external libraries (besides Easel and WS), no AI (this would disqualify the project from competitions such as the GMTK game jam). The primary goal of CarTag is personal learning and skill development.
+
+## Feature Road (haha) map
 * [x] Render 3D Voxel Layers
 * [x] 2D Physics Networking
 * [x] Crash Reaction
 * [x] World Collision Handling
 * [x] Mobile Controls
-* [ ] Fine Tune Driving Physics
-* [ ] Tagging & Gameplay Rules
+* [x] Tagging & Gameplay Rules
+
+* Fix Debug Shape Rendering
+* Polish Touch Controls
+* Fine Tune Driving Physics
+* Client Side Prediction for Car-World Collisions
+* Server Loading Screen
+* Rulesets: Tag, Zombie, CTF
+* Driving & Collision sounds
+* Particle effects
+
+* Server Lobbies & Invites
+* Select username & stackModel
+* Select map & ruleset
+* Tutorial
+* Maps
+* StackModels
 
 ## Deployment Notes
 * cd tag
 * zip -r ../tag-server.zip . -x "node_modules/*" ".git/*"
-* Azure deployment center
+* Upload ZIP in Azure deployment center
