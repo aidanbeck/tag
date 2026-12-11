@@ -1,18 +1,31 @@
-export default class StackModel {
-    constructor(texture, layerCount) {
-        this.texture = texture;
-        this.layerCount = layerCount;
+import Texture from './Texture.js';
+
+export default class StackModel extends Texture {
+    constructor(src, frameWidth, offsetX, offsetY) {
+        super(src, frameWidth, offsetX, offsetY);
+        this.image.onload = () => {
+            this.layerCount = Math.floor(this.image.width / this.frameWidth);
+        }
     }
 
     draw(x, y, rotationDegrees, ctx) {
-        
         for (let layer = 0; layer < this.layerCount; layer++) {
 
             ctx.save();
             ctx.translate(x, y - layer);
             ctx.rotate(rotationDegrees * Math.PI / 180);
-
-            this.texture.draw(0, 0, layer, ctx); // can change 0's to alter rotation origin.
+            
+            ctx.drawImage(
+                this.image,
+                this.frameWidth * layer, // sample x
+                0, // sample y
+                this.frameWidth,
+                this.image.height,
+                this.offsetX,
+                this.offsetY,
+                this.frameWidth,
+                this.image.height
+            );
 
             ctx.restore();
         }

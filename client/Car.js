@@ -1,27 +1,23 @@
 
 import Texture from '../easel/Texture.js';
 import Velocity from '../easel/Velocity.js';
-import StackModel from '../easel/StackModel.js';
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
+import PhysicsBody from '../easel/PhysicsBody.js';
+import StackModel from '../easel/StackModel.js';
 import { tagCar } from './api.js'
 
-const offroader = new StackModel(
-    new Texture('./media/offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
-    32 // layers
-);
-
-const it_offroader = new StackModel(
-    new Texture('./media/it_offroader.png', 32, -32/2, -64/1.4), // 32 wide, 64 tall, 1.4 to align towards back wheels
-    32 // layers
-);
+const offroader = new StackModel('./media/offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
+const it_offroader = new StackModel('./media/it_offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 
 const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
 
-class Car {
+class Car extends PhysicsBody {
     constructor(id, x, y) {
+        super(
+            new Circle(x, y, 20),
+            new Velocity(0,0)
+        );
         this.id = id;
-        this.shape = new Circle(x, y, 20);
-        this.v = new Velocity(0,0);
         this.angle = id;
         this.model = offroader
         this.active = false;
@@ -49,16 +45,16 @@ class Car {
 
     applyPhysics(shapes, player) {
 
+        // !!! models should probably be stored in the car as strings or something, and get loaded by the renderer
+        // at the very least, this should not be done here, and models should get switched in the tag api
+        // OR, a tagCar/untagCar method should be exposed
         if (this.isIt && this.model != it_offroader) {
             this.model = it_offroader;
         } else if (!this.isIt && this.model != offroader) {
             this.model = offroader;
         }
 
-        const lastX = this.shape.x;
-        const lastY = this.shape.y;
-
-        this.v.moveObject(this.shape);
+        this.move(shapes);
         this.v.applyFriction(0.9);
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
@@ -66,12 +62,10 @@ class Car {
             this.collideWithPlayer(player);
         }
 
-        // Collide Main Player with Shapes. 
+        // Tag/Untag Zones
         if (this == player) {
-            if (this.shape.y < 0) { tagCar(null, this.id); }
-            if (this.shape.y > 4096) { tagCar(this.id, null); }
-
-            this.collideWithShapes(shapes, lastX, lastY);
+            if (this.shape.y < 0 && !this.isIt) { tagCar(null, this.id); }
+            if (this.shape.y > 4096 && this.isIt) { tagCar(this.id, null); }
         }
     }
 
@@ -86,42 +80,6 @@ class Car {
             this.isIt = true;
             player.isIt = false;
             tagCar(player.id, this.id);
-        }
-    }
-
-    collideWithShapes(shapes, lastX, lastY) {
-
-        let frameVX = this.v.x;
-        let frameVY = this.v.y;
-        
-        for (const shape of shapes) {
-            if (!shape.overlaps(this.shape)) { continue; }
-
-            const collidingX = this.shape.x;
-            const collidingY = this.shape.y;
-            let safeX = lastX;
-            let safeY = lastY; 
-            
-            while (shape.overlaps(this.shape)) {
-                this.shape.x = lastX;
-                this.shape.y = lastY;
-                if (Math.abs(frameVX) < 1) {
-                    break;
-                }
-                frameVX *= 0.8;
-                this.shape.x += frameVX;
-            }
-            
-            this.shape.y = collidingY;
-
-            while (shape.overlaps(this.shape)) {
-                this.shape.y = lastY;
-                if (Math.abs(frameVY) < 1) {
-                    break;
-                }
-                frameVY *= 0.8;
-                this.shape.y += frameVY;
-            }
         }
     }
 }

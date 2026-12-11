@@ -242,6 +242,11 @@ class Point extends Shape {
         if (otherShape instanceof Rectangle) { return this.pointRectangleOverlap(this, otherShape); }
         if (otherShape instanceof Triangle) { return this.pointTriangleOverlap(this, otherShape); }
     }
+    draw(ctx, fillShape = true) {
+        ctx.beginPath();
+        fillShape ? ctx.fillRect(this.x, this.y, 1, 1) : ctx.strokeRect(this.x - 2, this.y - 2, 4, 4);
+        ctx.closePath();
+    }
 }
 
 class Circle extends Shape {
@@ -255,6 +260,12 @@ class Circle extends Shape {
         if (otherShape instanceof Circle) { return this.circlesOverlap(this, otherShape); }
         if (otherShape instanceof Rectangle) { return this.circleRectangleOverlap(this, otherShape); }
         if (otherShape instanceof Triangle) { return this.circleTriangleOverlap(this, otherShape); }
+    }
+    draw(ctx, fillShape = true) {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        fillShape ? ctx.fill() : ctx.stroke();
+        ctx.closePath();
     }
 }
 
@@ -283,6 +294,12 @@ class Rectangle extends Shape {
         if (otherShape instanceof Circle) { return this.circleRectangleOverlap(otherShape, this); }
         if (otherShape instanceof Rectangle) { return this.rectanglesOverlap(this, otherShape); }
         if (otherShape instanceof Triangle) { return this.rectangleTriangleOverlap(this, otherShape); }
+    }
+
+    draw(ctx, fillShape = true) {
+        ctx.beginPath();
+        fillShape ? ctx.fillRect(this.x, this.y, this.w, this.h) : ctx.strokeRect(this.x, this.y, this.w, this.h);
+        ctx.closePath();
     }
 }
 
@@ -326,6 +343,15 @@ class Triangle extends Shape {
         if (otherShape instanceof Triangle) { return this.trianglesOverlap(this, otherShape); }
     }
 
+   draw(ctx, fillShape = true) {
+       ctx.beginPath();
+       ctx.moveTo(this.x, this.y);
+       ctx.lineTo(this.x + this.w, this.y);
+       ctx.lineTo(this.x + this.w, this.y + this.h);
+       ctx.lineTo(this.x, this.y);
+       fillShape ? ctx.fill() : ctx.stroke();
+       ctx.closePath();
+   }
 }
 
 export { Point, Circle, Rectangle, Triangle };
