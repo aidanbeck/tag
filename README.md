@@ -15,15 +15,15 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] World Collision Handling
 * [x] Mobile Controls
 * [x] Tagging & Gameplay Rules
+* [x] Client Side Prediction for Car-World Collisions
+* [x] Fix Debug Shape Rendering
 
-* Fix Debug Shape Rendering
+* Particle effects
 * Polish Touch Controls
 * Fine Tune Driving Physics
-* Client Side Prediction for Car-World Collisions
 * Server Loading Screen
 * Rulesets: Tag, Zombie, CTF
 * Driving & Collision sounds
-* Particle effects
 
 * Server Lobbies & Invites
 * Select username & stackModel

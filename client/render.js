@@ -48,24 +48,27 @@ export default function render(cars, shapes, camera, drawShapes = false) {
     for (const shape of shapes) {
         if (!drawShapes) { continue; }
         ctx.fillStyle = `rgba(255, 50, 50, 0.4)`;
+        ctx.beginPath();
+        const x = shape.x - camera.x;
+        const y = shape.y - camera.y;
 
-         if (shape instanceof Circle) {
-            ctx.arc(shape.x - camera.x, shape.y - camera.y, shape.r, 0, Math.PI * 2);
+        if (shape instanceof Circle) {
+            ctx.moveTo(x, y);
+            ctx.arc(x, y, shape.r, 0, Math.PI * 2);
             ctx.fill();
         }
         if (shape instanceof Rectangle) {
-            ctx.fillRect(shape.x - camera.x, shape.y - camera.y, shape.w, shape.h);
+            ctx.fillRect(x, y, shape.w, shape.h);
         }
         if (shape instanceof Triangle) {
             ctx.beginPath();
-            const x = shape.x - camera.x;
-            const y = shape.y - camera.y;
             ctx.moveTo(x, y);
             ctx.lineTo(x + shape.w, y);
             ctx.lineTo(x + shape.w, y + shape.h);
             ctx.lineTo(x, y);
             ctx.fill();
         }
+        ctx.closePath();
     }
     
     // Mobile UI Buttons
