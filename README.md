@@ -19,6 +19,7 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Fix Debug Shape Rendering
 * [x] Prevent Tagbacks
 
+* Fix slower physics on mobile
 * Polish Mobile UI
 * Rulesets: Tag, Zombie, CTF
 * Fine Tune Driving Physics

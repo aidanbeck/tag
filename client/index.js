@@ -22,7 +22,7 @@ const chat = new Chat();
 
 // Game Loop
 setInterval(() => {
-    
+    const start = performance.now(); 
     if (!PLAYER.id) { return; }
     PLAYER.car = cars[PLAYER.id];
 
@@ -34,6 +34,7 @@ setInterval(() => {
     PLAYER.camera.applyPhysics(PLAYER.car);
     
     sendPosition(PLAYER.id, PLAYER.car);
+    if (performance.now() - start > 2) { chat.addMessage(`Slow physics frame: ${performance.now() - start} milliseconds.`); } // For testing slow performance physics issues
 }, 20);
 
 function renderLoop() {
