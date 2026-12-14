@@ -155,7 +155,8 @@ class Shape {
 
     circleTriangleOverlap(circle, triangle) {
 
-        if (!this.circleRectangleOverlap(circle, triangle.getRectangularBoundary())) { return false; } // Circle exists beyond rectangle boundary
+        const triangleRectangularBoundary = triangle.getRectangularBoundary();
+        if (!this.circleRectangleOverlap(circle, triangleRectangularBoundary)) { return false; } // Circle exists beyond rectangle boundary
         if (this.pointTriangleOverlap(circle, triangle)) { return true; } // Circle center exists within rectangle 
         
         if (this.pointCircleOverlap(triangle, circle) ||
@@ -194,7 +195,12 @@ class Shape {
         const o = Math.sin(angle) * h;
         
         const pointOnCircleClosestToTriangle = { x: circle.x + a, y: circle.y + o};
-        return this.pointTriangleOverlap(pointOnCircleClosestToTriangle, triangle);
+
+        const closestPointIntersectsTriangle = this.pointTriangleOverlap(pointOnCircleClosestToTriangle, triangle);
+        const closestPointExceedsRectangularBoundary = !this.pointRectangleOverlap(pointOnCircleClosestToTriangle, triangleRectangularBoundary);
+        const circleOriginWithinRectangularBoundary = this.pointRectangleOverlap(circle, triangleRectangularBoundary);
+
+        return closestPointIntersectsTriangle || (closestPointExceedsRectangularBoundary && circleOriginWithinRectangularBoundary);
     }
 
     rectangleTriangleOverlap(rectangle, triangle) {
