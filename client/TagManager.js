@@ -11,7 +11,7 @@ export default class TagManager {
         //    this // pass manager itself
         //);
         this.chat = new Chat();
-        this.cars = [new Car(0, 0, 1500)],
+        this.cars = [new Car(0, 1500, 1500)],
         this.shapes = getShapeMap();
         this.camera = new Camera();
         this.playerId = null;

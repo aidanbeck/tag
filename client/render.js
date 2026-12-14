@@ -1,9 +1,19 @@
-import Texture from '../easel/Texture.js'
-import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
-import { theatre, ctx, buttons } from './ui.js';
+import Theatre from '../easel/Theatre.js';
+import Texture from '../easel/Texture.js';
+import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js';
 
+// Assets
 const bg = new Texture('./media/bg.png');
 const fg = new Texture('./media/fg.png');
+
+// Theatre Setup
+const canvasElement = document.getElementById("theatre");
+const theatre = new Theatre(canvasElement, 400, 400);
+const ctx = theatre.ctx;
+theatre.origin = "CENTER";
+theatre.makeFullScreen();
+theatre.shorterDimensionConsistent = true;
+theatre.redraw = () => {};
 
 export default function render(tagManager) {
     setupFrame();
@@ -16,8 +26,8 @@ export default function render(tagManager) {
 }
 
 function setupFrame() {
-    ctx.imageSmoothingEnables = false;
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
+    ctx.imageSmoothingEnables = false;
 }
 
 function drawBackground(camera) {
@@ -37,7 +47,7 @@ function drawBackground(camera) {
 
 function drawCars(cars, camera, drawShapes) {
     for (const car of cars) {
-        car.active && drawCar(car, camera);
+        car.active && drawCar(car, camera, drawShapes);
     }
 }
 
@@ -109,5 +119,5 @@ function drawUI(chat) {
 
     // Mobile UI Buttons
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
-    theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
+    //theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
 }

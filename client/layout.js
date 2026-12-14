@@ -1,5 +1,5 @@
 import { Point, Circle, Rectangle, Triangle } from '../easel/Shape.js';
-import { theatre } from './ui.js';
+import { theatre } from './render.js';
 
 // State
 let selectedShape = null;
