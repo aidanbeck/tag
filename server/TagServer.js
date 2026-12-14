@@ -6,12 +6,14 @@ export default class TagServer {
         
         this.playerCount = 0;
         this.itIds = [];
+        this.gameMode = "tag"; // tag, zombie, ctf
 
         this.switchboard = new Switchboard();
 
         this.switchboard.connectionHandler = this.sendConnect;
         this.switchboard.addHandler("updatePosition", this.updatePosition);
         this.switchboard.addHandler("tagCar", this.tagCar);
+        this.switchboard.addHandler("setGameMode", this.setGameMode);
     }
 
     sendConnect = (sessionId) => {
@@ -24,7 +26,8 @@ export default class TagServer {
             id: this.playerCount,
             x: x,
             y: y,
-            itIds: this.itIds
+            itIds: this.itIds,
+            gameMode: this.gameMode
         });
 
         this.switchboard.sendMessageToAll({
@@ -53,5 +56,14 @@ export default class TagServer {
             oldId: data.oldId,
             newId: data.newId
         });
+    }
+
+    setGameMode = (data) => {
+        this.switchboard.sendMessageToAll({
+            type: "setGameMode",
+            gameMode: data.gameMode
+        });
+
+        this.gameMode = data.gameMode;
     }
 }

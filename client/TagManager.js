@@ -5,17 +5,18 @@ import getShapeMap from './shapeMap.js';
 
 export default class TagManager {
     constructor() {
-        // this.messenger = new TagMessenger(
-        //    "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
-        //    "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
-        //    this // pass manager itself
-        //);
+        this.messenger = new TagMessenger(
+            "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
+            "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
+            this // pass manager itself
+        );
         this.chat = new Chat();
         this.cars = [new Car(0, 1500, 1500)],
         this.shapes = getShapeMap();
         this.camera = new Camera();
         this.playerId = null;
-        this.playerCar = this.cars[0];// null;
+        this.playerCar = null;
+        this.gameMode = null;
         this.controls = { 
             left: false,
             right: false,
@@ -33,12 +34,12 @@ export default class TagManager {
         this.playerCar.control(this.controls);
 
         for (const car of this.cars) {
-            car.active && car.applyPhysics(this.shapes, this.playerCar);
+            car.active && car.applyPhysics(this.shapes, this.playerCar, this.messenger);
         }
 
         this.camera.applyPhysics(this.playerCar);
 
-        //this.tagMessenger.sendUpdatePosition(this.playerId, this.playerCar);
+        this.messenger.sendUpdatePosition(this.playerId, this.playerCar);
 
         const performanceIsSlow = performance.now() - start > 2;
         performanceIsSlow && this.chat.addMessage(`Slow physics frame: ${performance.now() - start} milliseconds.`);

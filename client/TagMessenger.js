@@ -11,27 +11,25 @@ export default class TagMessenger extends Messenger {
         this.addHandler("playerJoin", this.playerJoin);
         this.addHandler("updatePosition", this.updatePositon);
         this.addHandler("tagCar", this.tagCar);
+        this.addHandler("setGameMode", this.setGameMode);
     }
 
     connect = (data) => {
-        // todo: server should store the ids of "it" cars, and send that on connection with id
-        // it should also be the one that creates the car position and sends corresponding information
-
-        this.tagManager.cars[data.id] = new Car(data.id, 1000 * Math.random() * 500, 1000 + Math.random() * 500);
+        // TODO Server send all active ids
+        this.tagManager.cars[data.id] = new Car(data.id, data.x, data.y);
         this.tagManager.playerId = data.id;
         this.tagManager.playerCar = this.cars[data.id];
         this.tagManager.chat.addMessage(`Welcome to Car Tag, ${this.cars[data.id].username}!`);
-        // should tagManager handle this, and the api just routes it?
+        this.tagManager.gameMode = data.gameMode;
     }
 
-    playerJoin = (data) => { // todo send this from the server on player connection
-        if (this.tagManager.playerId == data.id) { return; } // do not add self
-        this.tagManager.cars[data.id] = new Car(data.id);
-        this.tagManager.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
+    playerJoin = (data) => {
+        if (this.tagManager.playerId == data.id || !this.tagManager.playerId) { return; } // do not add self
+        this.tagManager.cars[data.id] = new Car(data.id, data.x, data.y);
         this.tagManager.chat.addMessage(`${this.tagManager.cars[data.id].username} joined the ruckus!`);
     }
 
-    playerLeave = (data) => { // todo detect closing socket on server, associate id with socket, send playerLeave
+    playerLeave = (data) => { // TODO Server track id associated to socket, track socket close, and send associated id with playerLeave
         this.tagManager.cars[data.id].active = false;
         this.tagManager.chat.addMessage(`${this.tagManager.cars[data.id].username} had something better to do.`);
     }
@@ -43,26 +41,32 @@ export default class TagMessenger extends Messenger {
 
     tagCar = (data) => {
 
-        const oldCar = this.cars[data.oldId];
-        const newCar = this.cars[data.newId];
+        const oldCar = this.tagManager.cars[data.oldId];
+        const newCar = this.tagManager.cars[data.newId];
+        const zombieMode = this.tagManager.gameMode == "zombie";
 
         if (oldCar && newCar) {
-            oldCar.unTag();
+            !zombieMode && oldCar.unTag(); // This is bad practice. zombie mode logic should be held in Car or TagManager. I can send a "forced" paremeter for round resetting if needed.
             newCar.tag();
-            this.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
+            this.tagManager.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
         }
 
         else if (oldCar) {
             oldCar.unTag();
-            chat.addMessage(`${oldCar.username} is no longer it. Phew!`);
+            this.tagManager.chat.addMessage(`${oldCar.username} is no longer it. Phew!`);
         }
 
         else if (newCar) {
             newCar.tag();
-            chat.addMessage(`Beware: ${newCar.username} is it!`);
+            this.tagManager.chat.addMessage(`Beware: ${newCar.username} is it!`);
         }
     }
-    
+
+    setGameMode = (data) => {
+        this.tagManager.gameMode = data.gameMode;
+        this.tagManager.chat.addMessage(`Gamemode set to "${data.gameMode}".`);
+    }
+
     // --------
 
     sendUpdatePosition(id, shape, v, angle) {
@@ -80,6 +84,13 @@ export default class TagMessenger extends Messenger {
             type: "tagCar",
             oldId: oldId,
             newId: newId
+        });
+    }
+
+    sendSetGameMode(gameMode) {
+        this.sendMessage({
+            type: "setGameMode",
+            gameMode: gameMode
         });
     }
 }

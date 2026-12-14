@@ -20,15 +20,15 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Prevent Tagbacks
 * [x] Fix Triangle collision edge case
 
+* [ ] Encapsulate Car.js methods regarding api.js
+* [ ] Re-work shared module state & parameter architecture
+* [ ] Rulesets: Tag, Zombie, CTF
+
+* Particle effects
 * Fix slower physics on mobile
 * Polish Mobile UI
-* Rulesets: Tag, Zombie, CTF
 * Fine Tune Driving Physics
 * Server Loading Screen
-
-* Encapsulate Car.js methods regarding api.js
-* Re-work shared module state & parameter architecture
-* Particle effects
 * Driving & Collision sounds
 
 * Server Lobbies & Invites

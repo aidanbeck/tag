@@ -43,7 +43,7 @@ class Car extends PhysicsBody {
         this.v.addVelocity(gasForce);
     }
 
-    applyPhysics(shapes, player) {
+    applyPhysics(shapes, player, messenger) {
 
         // !!! models should probably be stored in the car as strings or something, and get loaded by the renderer
         // at the very least, this should not be done here, and models should get switched in the tag api
@@ -62,10 +62,12 @@ class Car extends PhysicsBody {
             this.collideWithPlayer(player);
         }
 
-        // Tag/Untag Zones
+        // Config Zones
         if (this == player) {
-            if (this.shape.y < 0 && !this.isIt) { tagCar(null, this.id); }
-            if (this.shape.y > 4096 && this.isIt) { tagCar(this.id, null); }
+            if (this.shape.y < 0 && !this.isIt) { messenger.tagCar(null, this.id); }
+            if (this.shape.y > 4096 && this.isIt) { messenger.tagCar(this.id, null); }
+            if (this.shape.x < 0) { messenger.setGameMode("zombie"); }
+            if (this.shape.x > 4096) { messenger.setGameMode("tag"); }
         }
     }
 
