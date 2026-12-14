@@ -20,3 +20,5 @@ keyboard.bindValue('ArrowUp', v => tagManager.controls.up = v);
 keyboard.bindValue('ArrowDown', v => tagManager.controls.down = v);
 keyboard.bindValue('Shift', v => tagManager.controls.shift = v);
 keyboard.bindLogic('Control', () => { tagManager.controls.drawShapes = !tagManager.controls.drawShapes });
+
+globalThis.TAG = tagManager;

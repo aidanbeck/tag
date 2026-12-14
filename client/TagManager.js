@@ -6,8 +6,8 @@ import getShapeMap from './shapeMap.js';
 export default class TagManager {
     constructor() {
         this.messenger = new TagMessenger(
-            "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
-            "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
+            //"http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket",
+            "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
             this // pass manager itself
         );
         this.chat = new Chat();
