@@ -17,13 +17,17 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Tagging & Gameplay Rules
 * [x] Client Side Prediction for Car-World Collisions
 * [x] Fix Debug Shape Rendering
+* [x] Prevent Tagbacks
 
-* Prevent Tagbacks
-* Particle effects
-* Polish Touch Controls
+* Polish Mobile UI
+* Rulesets: Tag, Zombie, CTF
 * Fine Tune Driving Physics
 * Server Loading Screen
-* Rulesets: Tag, Zombie, CTF
+
+* Encapsulate Car.js methods regarding api.js
+* Re-work shared module state & parameter architecture
+* Fix Triangle collision edge case
+* Particle effects
 * Driving & Collision sounds
 
 * Server Lobbies & Invites

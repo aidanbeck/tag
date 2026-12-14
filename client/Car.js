@@ -24,6 +24,7 @@ class Car extends PhysicsBody {
         this.username = tempUsernames[id % tempUsernames.length];
         this.maxVelocity = 10;
         this.isIt = false;
+        this.momentTagged = null;
 	}
 
     control(controls) {
@@ -77,6 +78,8 @@ class Car extends PhysicsBody {
         this.v.addVelocity(collision);
 
         if (player.isIt) {
+            const taggedForHalfSecond = Date.now() - player.momentTagged > 500;
+            if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
             this.isIt = true;
             player.isIt = false;
             tagCar(player.id, this.id);

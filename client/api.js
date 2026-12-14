@@ -33,7 +33,7 @@ messenger.addHandler("position", (data) => {
 
 messenger.addHandler("tagCar", (data) => {
     if (data.oldId) { cars[data.oldId].isIt = false; }
-    if (data.newId) { cars[data.newId].isIt = true; }
+    if (data.newId) { cars[data.newId].isIt = true; cars[data.newId].momentTagged = Date.now(); }
     
     data.oldId && data.newId && chat.addMessage(`${cars[data.oldId].username} tagged ${cars[data.newId].username}.`);
     !data.oldId && data.newId && chat.addMessage(`Beware: ${cars[data.newId].username} is it!`);
