@@ -1,6 +1,5 @@
 import { Point, Circle, Rectangle, Triangle } from '../easel/Shape.js';
-import { shapes, PLAYER } from './index.js';
-import { theatre, controls } from './ui.js';
+import { theatre } from './ui.js';
 
 // State
 let selectedShape = null;
@@ -109,23 +108,5 @@ function getShapeMap() {
     return JSON.stringify(shapeMap);
 }
 
-function loadShapeMap(shapeMap) {
-    for (const shape of shapeMap) {
-        let newShape;
-
-        if (shape.class == "Rectangle") {
-            newShape = new Rectangle(shape.x, shape.y, shape.w, shape.h);
-        }
-        if (shape.class == "Circle") {
-            newShape = new Circle(shape.x, shape.y, shape.r);
-        }
-        if (shape.class == "Triangle") {
-            newShape = new Triangle(shape.x, shape.y, shape.w, shape.h);
-        }
-
-        shapes.push(newShape);
-    }
-}
-
 globalThis.getShapeMap = getShapeMap;
-export { mouseDown, mouseUp, mouseMove, loadShapeMap }
+export { mouseDown, mouseUp, mouseMove }

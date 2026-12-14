@@ -5,7 +5,7 @@ import { theatre, ctx, buttons } from './ui.js';
 const bg = new Texture('./media/bg.png');
 const fg = new Texture('./media/fg.png');
 
-export default function render(cars, shapes, camera, chat, drawShapes = false) {    
+function render(cars, shapes, camera, chat, drawShapes = false) {    
 
     ctx.imageSmoothingEnabled = false;
 
@@ -87,4 +87,9 @@ export default function render(cars, shapes, camera, chat, drawShapes = false) {
     // Mobile UI Buttons
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
     theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
+}
+
+export default function renderLoop(tagManager) {
+    //render(STATE.cars, STATE.shapes, STATE.camera, STATE.chat, STATE.controls.drawShapes);
+    requestAnimationFrame(renderLoop);
 }

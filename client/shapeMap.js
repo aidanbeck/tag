@@ -1,3 +1,5 @@
+import { Point, Circle, Rectangle, Triangle } from '../easel/Shape.js';
+
 const map = [
     {
         "x": 1950,
@@ -1093,4 +1095,27 @@ const map = [
         "class": "Rectangle"
     }
 ];
-export default map
+
+function getShapeMap() {
+    const shapes = [];
+
+    for (const shape of map) {
+        let newShape;
+
+        if (shape.class == "Rectangle") {
+            newShape = new Rectangle(shape.x, shape.y, shape.w, shape.h);
+        }
+        if (shape.class == "Circle") {
+            newShape = new Circle(shape.x, shape.y, shape.r);
+        }
+        if (shape.class == "Triangle") {
+            newShape = new Triangle(shape.x, shape.y, shape.w, shape.h);
+        }
+
+        shapes.push(newShape);
+    }
+
+    return shapes;
+}
+
+export default getShapeMap; 

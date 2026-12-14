@@ -3,7 +3,6 @@ import Keyboard from '../easel/Keyboard.js';
 import { Deck, Card } from '../easel/Card.js';
 import { mouseDown, mouseMove, mouseUp } from './layout.js'
 import render from './render.js';
-import { PLAYER, cars, shapes, chat } from './index.js';
 
 // Theatre Setup
 const canvasElement = document.getElementById("theatre");
@@ -84,14 +83,6 @@ theatre.addEventListener("touchstart", (e) => {
 
 // Keyboard Controls
 const keyboard = new Keyboard();
-const controls = {
-    left: false,
-    right: false,
-    up: false,
-    down: false,
-    drawShapes: false,
-    shift: false
-}
 keyboard.bindValue('ArrowLeft', v => controls.left = v);
 keyboard.bindValue('ArrowRight', v => controls.right = v);
 keyboard.bindValue('ArrowUp', v => controls.up = v);
@@ -105,4 +96,4 @@ theatre.addEventListener("pointermove", mouseMove);
 theatre.addEventListener("pointerup", mouseUp);
 theatre.addEventListener("contextmenu", (e) => e.preventDefault());
 
-export { theatre, ctx, controls, buttons }
+export { theatre, ctx, buttons }

@@ -4,7 +4,6 @@ import Velocity from '../easel/Velocity.js';
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 import PhysicsBody from '../easel/PhysicsBody.js';
 import StackModel from '../easel/StackModel.js';
-import { tagCar } from './api.js'
 
 const offroader = new StackModel('./media/offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 const it_offroader = new StackModel('./media/it_offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
@@ -20,7 +19,7 @@ class Car extends PhysicsBody {
         this.id = id;
         this.angle = id;
         this.model = offroader
-        this.active = false;
+        this.active = true;
         this.username = tempUsernames[id % tempUsernames.length];
         this.maxVelocity = 10;
         this.isIt = false;
@@ -84,6 +83,14 @@ class Car extends PhysicsBody {
             player.isIt = false;
             tagCar(player.id, this.id);
         }
+    }
+    
+    updatePosition(x, y, angle, vx, vy) {
+        this.shape.x = x;
+        this.shape.y = y;
+        this.angle = angle;
+        this.v.x = vx;
+        this.v.y = vy;
     }
 }
 
