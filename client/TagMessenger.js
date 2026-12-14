@@ -18,8 +18,8 @@ export default class TagMessenger extends Messenger {
         // TODO Server send all active ids
         this.tagManager.cars[data.id] = new Car(data.id, data.x, data.y);
         this.tagManager.playerId = data.id;
-        this.tagManager.playerCar = this.cars[data.id];
-        this.tagManager.chat.addMessage(`Welcome to Car Tag, ${this.cars[data.id].username}!`);
+        this.tagManager.playerCar = this.tagManager.cars[data.id];
+        this.tagManager.chat.addMessage(`Welcome to Car Tag, ${this.tagManager.cars[data.id].username}!`);
         this.tagManager.gameMode = data.gameMode;
     }
 
@@ -35,7 +35,7 @@ export default class TagMessenger extends Messenger {
     }
 
     updatePosition = (data) => {
-        if (data.id == this.player.id) { return; } // do not update own position 
+        if (data.id == this.playerId) { return; } // do not update own position 
         this.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
     }
 

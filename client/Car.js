@@ -93,6 +93,16 @@ class Car extends PhysicsBody {
         this.v.x = vx;
         this.v.y = vy;
     }
+
+    tag() {
+        this.isIt = true;
+        this.model = it_offroader;
+    }
+
+    unTag() {
+        this.isIt = false;
+        this.model = offroader;
+    }
 }
 
 class Camera {
