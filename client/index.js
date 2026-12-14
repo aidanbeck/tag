@@ -1,7 +1,12 @@
 import TagManager from './TagManager.js';
-import renderLoop from './render.js';
+import render from './render.js';
 
 const tagManager = new TagManager();
 
 setInterval(() => tagManager.gameLoop(), 20);
-renderLoop(tagManager);
+
+function renderLoop() {
+    render(tagManager);
+    requestAnimationFrame(renderLoop);
+}
+renderLoop();
