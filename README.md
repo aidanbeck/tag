@@ -18,6 +18,7 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Client Side Prediction for Car-World Collisions
 * [x] Fix Debug Shape Rendering
 * [x] Prevent Tagbacks
+* [x] Fix Triangle collision edge case
 
 * Fix slower physics on mobile
 * Polish Mobile UI
@@ -27,7 +28,6 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 
 * Encapsulate Car.js methods regarding api.js
 * Re-work shared module state & parameter architecture
-* Fix Triangle collision edge case
 * Particle effects
 * Driving & Collision sounds
 
