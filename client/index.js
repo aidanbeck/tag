@@ -1,5 +1,6 @@
 import { Rectangle, Triangle } from '../easel/Shape.js';
 import { Car, Camera } from './Car.js';
+import Chat from './Chat.js';
 
 import render from './render.js';
 import { sendPosition } from './api.js';
@@ -17,6 +18,7 @@ const PLAYER = {
     camera: new Camera(),
     car: null
 }
+const chat = new Chat();
 
 // Game Loop
 setInterval(() => {
@@ -35,10 +37,10 @@ setInterval(() => {
 }, 20);
 
 function renderLoop() {
-    render(cars, shapes, PLAYER.camera, controls.drawShapes);
+    render(cars, shapes, PLAYER.camera, chat, controls.drawShapes);
     requestAnimationFrame(renderLoop);
 }
 renderLoop();
 loadShapeMap(map);
 
-export { PLAYER, cars, shapes }
+export { PLAYER, cars, shapes, chat }

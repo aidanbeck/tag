@@ -5,12 +5,23 @@ import { theatre, ctx, buttons } from './ui.js';
 const bg = new Texture('./media/bg.png');
 const fg = new Texture('./media/fg.png');
 
-export default function render(cars, shapes, camera, drawShapes = false) {    
+export default function render(cars, shapes, camera, chat, drawShapes = false) {    
 
     ctx.imageSmoothingEnabled = false;
 
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
     bg.draw(Math.floor(-camera.x), Math.floor(-camera.y), 0, ctx);
+
+    // Out of bounds written game settings
+    // ctx.fillStyle = "black";
+    // ctx.fillText("Gamemode Tag", 2400 - camera.x, -250 - camera.y);
+    // ctx.fillText("Gamemode CTF", 2600 - camera.x, -250 - camera.y);
+    // ctx.fillText("Gamemode Zombie", 2800 - camera.x, -250 - camera.y);
+    // ctx.fillText("Tag Self", 3000 - camera.x, -250 - camera.y);
+    // ctx.fillText("Untag self", 3200 - camera.x, -250 - camera.y);
+    // ctx.fillText("Tag Random", 3400 - camera.x, -250 - camera.y);
+    // ctx.fillText("Untag All", 3600 - camera.x, -250 - camera.y);
+
 
     // draw cars
     for (const car of cars) {
@@ -70,6 +81,8 @@ export default function render(cars, shapes, camera, drawShapes = false) {
         }
         ctx.closePath();
     }
+
+    chat.draw(ctx, -theatre.canvas.width/2 + 10, -theatre.canvas.height/2 + 15);
     
     // Mobile UI Buttons
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;

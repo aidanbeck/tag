@@ -1,7 +1,7 @@
 import Messenger from '../easel/Messenger.js'
 
 import { Car } from './Car.js';
-import { PLAYER, cars } from './index.js';
+import { PLAYER, cars, chat } from './index.js';
 
 const messenger = new Messenger("https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/");
 // const messenger = new Messenger("http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket");
@@ -10,6 +10,7 @@ messenger.addHandler("playerJoin", (data) => {
     PLAYER.id = data.id;
     while (data.id >= cars.length) { cars.push(new Car(cars.length, 1000 + Math.random() * 500, 1000 + Math.random() * 500)); }
     cars[data.id].active = true;
+    chat.addMessage(`Welcome to Car Tag, ${cars[data.id].username}!`);
 });
 
 messenger.addHandler("position", (data) => {
@@ -24,12 +25,19 @@ messenger.addHandler("position", (data) => {
     cars[data.id].v.x = data.v.x;
     cars[data.id].v.y = data.v.y;
 
-    cars[data.id].active = true;
+    if (!cars[data.id].active) {
+        cars[data.id].active = true;
+        chat.addMessage(`${cars[data.id].username} joined the ruckus!`);
+    }
 });
 
 messenger.addHandler("tagCar", (data) => {
     if (data.oldId) { cars[data.oldId].isIt = false; }
     if (data.newId) { cars[data.newId].isIt = true; }
+    
+    data.oldId && data.newId && chat.addMessage(`${cars[data.oldId].username} tagged ${cars[data.newId].username}.`);
+    !data.oldId && data.newId && chat.addMessage(`Beware: ${cars[data.newId].username} is it!`);
+    data.oldId && !data.newId && chat.addMessage(`${cars[data.oldId].username} is no longer it. Phew!`);
 });
 
 function sendPosition(id, car) {
@@ -43,7 +51,6 @@ function sendPosition(id, car) {
 }
 
 function tagCar(oldId, newId) {
-    console.log(oldId, newId);
     messenger.sendMessage({
         type: "tagCar",
         oldId: oldId,

@@ -3,7 +3,7 @@ import Keyboard from '../easel/Keyboard.js';
 import { Deck, Card } from '../easel/Card.js';
 import { mouseDown, mouseMove, mouseUp } from './layout.js'
 import render from './render.js';
-import { PLAYER, cars, shapes } from './index.js';
+import { PLAYER, cars, shapes, chat } from './index.js';
 
 // Theatre Setup
 const canvasElement = document.getElementById("theatre");
@@ -21,7 +21,7 @@ theatre.redraw = () => {
     upButton.y = buttonY + 25;
     downButton.y = buttonY + 25 - 75 - 15;
 
-    render(cars, shapes, PLAYER.camera, controls.drawShapes);
+    render(cars, shapes, PLAYER.camera, chat, controls.drawShapes);
 };
 
 // UI Deck

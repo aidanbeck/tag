@@ -18,6 +18,7 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Client Side Prediction for Car-World Collisions
 * [x] Fix Debug Shape Rendering
 
+* Prevent Tagbacks
 * Particle effects
 * Polish Touch Controls
 * Fine Tune Driving Physics
