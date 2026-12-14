@@ -26,8 +26,8 @@ export default function render(tagManager) {
 }
 
 function setupFrame() {
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
-    ctx.imageSmoothingEnables = false;
 }
 
 function drawBackground(camera) {
