@@ -9,14 +9,14 @@ export default class TagMessenger extends Messenger {
 
         this.addHandler("connect", this.connect);
         this.addHandler("playerJoin", this.playerJoin);
-        this.addHandler("updatePosition", this.updatePositon);
+        this.addHandler("updatePosition", this.updatePosition);
         this.addHandler("tagCar", this.tagCar);
         this.addHandler("setGameMode", this.setGameMode);
     }
-
+    
     connect = (data) => {
         // TODO Server send all active ids
-        this.tagManager.cars[data.id] = new Car(data.id, data.x, data.y);
+        this.tagManager.addCar(data.id, data.x, data.y);
         this.tagManager.playerId = data.id;
         this.tagManager.playerCar = this.tagManager.cars[data.id];
         this.tagManager.chat.addMessage(`Welcome to Car Tag, ${this.tagManager.cars[data.id].username}!`);
@@ -25,7 +25,7 @@ export default class TagMessenger extends Messenger {
 
     playerJoin = (data) => {
         if (this.tagManager.playerId == data.id || !this.tagManager.playerId) { return; } // do not add self
-        this.tagManager.cars[data.id] = new Car(data.id, data.x, data.y);
+        this.tagManager.addCar(data.id, data.x, data.y);
         this.tagManager.chat.addMessage(`${this.tagManager.cars[data.id].username} joined the ruckus!`);
     }
 
@@ -36,13 +36,14 @@ export default class TagMessenger extends Messenger {
 
     updatePosition = (data) => {
         if (data.id == this.playerId) { return; } // do not update own position 
-        this.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
+        this.tagManager.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
+        this.tagManager.cars[data.id].active = true;
     }
 
     tagCar = (data) => {
 
-        const oldCar = this.tagManager.cars[data.oldId];
-        const newCar = this.tagManager.cars[data.newId];
+        const oldCar = data.oldId ? this.tagManager.cars[data.oldId] : null;
+        const newCar = data.newId ? this.tagManager.cars[data.newId] : null;
         const zombieMode = this.tagManager.gameMode == "zombie";
 
         if (oldCar && newCar) {

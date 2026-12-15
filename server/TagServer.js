@@ -32,7 +32,7 @@ export default class TagServer {
 
         this.switchboard.sendMessageToAll({
             type: "playerJoin",
-            id: this.playerCount
+            id: this.playerCount,
             x: x,
             y: y
         });
