@@ -41,7 +41,6 @@ export default class TagMessenger extends Messenger {
     }
 
     tagCar = (data) => {
-
         const oldCar = data.oldId ? this.tagManager.cars[data.oldId] : null;
         const newCar = data.newId ? this.tagManager.cars[data.newId] : null;
         const zombieMode = this.tagManager.gameMode == "zombie";

@@ -63,10 +63,10 @@ class Car extends PhysicsBody {
 
         // Config Zones
         if (this == player) {
-            if (this.shape.y < 0 && !this.isIt) { messenger.tagCar(null, this.id); }
-            if (this.shape.y > 4096 && this.isIt) { messenger.tagCar(this.id, null); }
-            if (this.shape.x < 0) { messenger.setGameMode("zombie"); }
-            if (this.shape.x > 4096) { messenger.setGameMode("tag"); }
+            if (this.shape.y < 0 && !this.isIt) { messenger.sendTagCar(null, this.id); }
+            if (this.shape.y > 4096 && this.isIt) { messenger.sendTagCar(this.id, null); }
+            if (this.shape.x < 0) { messenger.sendSetGameMode("zombie"); }
+            if (this.shape.x > 4096) { messenger.sendSetGameMode("tag"); }
         }
     }
 

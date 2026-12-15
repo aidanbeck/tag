@@ -18,7 +18,7 @@ export default class TagServer {
 
     sendConnect = (sessionId) => {
         
-        const x = Math.random() * 1500;
+        const x = Math.random() * 500 + 1000;
         const y = Math.random() * 500 + 1000;
 
         this.switchboard.sendMessage(sessionId, {
