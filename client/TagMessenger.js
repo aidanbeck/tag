@@ -35,7 +35,7 @@ export default class TagMessenger extends Messenger {
     }
 
     updatePosition = (data) => {
-        if (data.id == this.playerId) { return; } // do not update own position 
+        if (data.id == this.tagManager.playerId) { return; } // do not update own position 
         this.tagManager.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
         this.tagManager.cars[data.id].active = true;
     }
