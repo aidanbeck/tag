@@ -58,7 +58,7 @@ class Car extends PhysicsBody {
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
         if (this.shape.overlaps(player.shape) && this != player) {
-            this.collideWithPlayer(player);
+            this.collideWithPlayer(player, messenger);
         }
 
         // Config Zones
@@ -70,7 +70,7 @@ class Car extends PhysicsBody {
         }
     }
 
-    collideWithPlayer(player) {
+    collideWithPlayer(player, messenger) {
         const collision = new Velocity(0, 5);
         collision.pointTowards(this.shape, player.shape);
         player.v.addVelocity(collision);
@@ -80,9 +80,7 @@ class Car extends PhysicsBody {
         if (player.isIt) {
             const taggedForHalfSecond = Date.now() - player.momentTagged > 500;
             if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
-            this.isIt = true;
-            player.isIt = false;
-            tagCar(player.id, this.id);
+            messenger.sendTagCar(player.id, this.id);
         }
     }
     
@@ -95,6 +93,7 @@ class Car extends PhysicsBody {
     }
 
     tag() {
+        this.momentTagged = Date.now();
         this.isIt = true;
         this.model = it_offroader;
     }
