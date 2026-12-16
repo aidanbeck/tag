@@ -74,14 +74,13 @@ class Car extends PhysicsBody {
         collision.invert();
         this.v.addVelocity(collision);
 
-        if (player.isIt || this.isIt) {
-            let itCar = player;
-            let notItCar = this;
-            if (this.isIt) {
-                itCar = this;
-                notItCar = player;
-            }
-            this.manager.tagCar(itCar.id, notItCar.id);
+        const aPlayerIsIt = player.isIt || this.itIt;
+        const bothPlayersAreIt = player.isIt && this.itIt;
+
+        if (aPlayerIsIt && !bothPlayersAreIt) {
+            const oldId = player.isIt ? player.id : this.id;
+            const newId = !player.isIt ? player.id : this.id;
+            this.manager.tagCar(oldId, newId);
         }
     }
     

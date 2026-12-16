@@ -75,7 +75,7 @@ export default class TagManager {
         const isZombieMode = this.gameMode == "zombie";
         
         if (oldCar && newCar) {
-            if (!oldCar.isIt && newCar.isIt) { return; } // state already matches
+            if (newCar.isIt) { return; } // state already matches
 
             const taggedForHalfSecond = Date.now() - oldCar.momentTagged > 500;
             if (!taggedForHalfSecond) { return; } // wait for tag cooldown 
@@ -99,6 +99,7 @@ export default class TagManager {
     }
 
     setGameMode(gameMode) {
+        if (gameMode == this.gameMode) { return; }
         this.gameMode = gameMode;
         this.chat.addMessage(`Gamemode set to: "${gameMode}".`);
     }
