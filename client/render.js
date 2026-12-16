@@ -15,7 +15,7 @@ theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
 theatre.redraw = () => {};
 
-const GRAPHICS = true;
+const GRAPHICS = false;
 
 export default function render(tagManager) {
     setupFrame();

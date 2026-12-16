@@ -2,73 +2,49 @@ import Messenger from '../easel/Messenger.js'
 import { Car } from './Car.js';
 
 export default class TagMessenger extends Messenger {
-    constructor(http, ws, tagManager) {
+    constructor(http, ws, manager) {
 
         super(http, ws);
-        this.tagManager = tagManager;
+        this.manager = manager;
 
-        this.addHandler("connect", this.connect);
-        this.addHandler("playerJoin", this.playerJoin);
-        this.addHandler("updatePosition", this.updatePosition);
-        this.addHandler("tagCar", this.tagCar);
-        this.addHandler("setGameMode", this.setGameMode);
+        this.addHandler("connect", this.receiveConnect);
+        this.addHandler("playerJoin", this.receivePlayerJoin);
+        this.addHandler("updatePosition", this.receiveUpdatePosition);
+        this.addHandler("tagCar", this.receiveTagCar);
+        this.addHandler("setGameMode", this.receiveSetGameMode);
     }
     
-    connect = (data) => {
-        // TODO Server send all active ids
-        this.tagManager.addCar(data.id, data.x, data.y);
-        this.tagManager.playerId = data.id;
-        this.tagManager.playerCar = this.tagManager.cars[data.id];
-        this.tagManager.chat.addMessage(`Welcome to Car Tag, ${this.tagManager.cars[data.id].username}!`);
-        this.tagManager.gameMode = data.gameMode;
+    receiveConnect = (data) => {
+        this.manager.connect(
+            data.id,
+            data.x,
+            data.y,
+            data.gameMode
+        );
     }
 
-    playerJoin = (data) => {
-        if (this.tagManager.playerId == data.id || !this.tagManager.playerId) { return; } // do not add self
-        this.tagManager.addCar(data.id, data.x, data.y);
-        this.tagManager.chat.addMessage(`${this.tagManager.cars[data.id].username} joined the ruckus!`);
+    receivePlayerJoin = (data) => {
+        this.manager.playerJoin(
+            data.id,
+            data.x,
+            data.y
+        );
     }
 
-    playerLeave = (data) => { // TODO Server track id associated to socket, track socket close, and send associated id with playerLeave
-        this.tagManager.cars[data.id].active = false;
-        this.tagManager.chat.addMessage(`${this.tagManager.cars[data.id].username} had something better to do.`);
+    receivePlayerLeave = (data) => {}
+    // TODO server track id associated to socket, socket closing, and send event on socket closing
+    // TODO create manager playerLeave method
+
+    receiveUpdatePosition = (data) => {
+        this.manager.updatePosition(
+            data.id,
+            data.shape.x,
+            data.shape.y,
+            data.v.x,
+            data.v.y,
+            data.angle
+        );
     }
-
-    updatePosition = (data) => {
-        if (data.id == this.tagManager.playerId) { return; } // do not update own position 
-        this.tagManager.cars[data.id].updatePosition(data.shape.x, data.shape.y, data.angle, data.v.x, data.v.y);
-        this.tagManager.cars[data.id].active = true;
-    }
-
-    tagCar = (data) => {
-        const oldCar = data.oldId ? this.tagManager.cars[data.oldId] : null;
-        const newCar = data.newId ? this.tagManager.cars[data.newId] : null;
-        const zombieMode = this.tagManager.gameMode == "zombie";
-
-        if (oldCar && newCar) {
-            !zombieMode && oldCar.unTag(); // This is bad practice. zombie mode logic should be held in Car or TagManager. I can send a "forced" paremeter for round resetting if needed.
-            newCar.tag();
-            this.tagManager.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
-        }
-
-        else if (oldCar) {
-            oldCar.unTag();
-            this.tagManager.chat.addMessage(`${oldCar.username} is no longer it. Phew!`);
-        }
-
-        else if (newCar) {
-            newCar.tag();
-            this.tagManager.chat.addMessage(`Beware: ${newCar.username} is it!`);
-        }
-    }
-
-    setGameMode = (data) => {
-        this.tagManager.gameMode = data.gameMode;
-        this.tagManager.chat.addMessage(`Gamemode set to "${data.gameMode}".`);
-    }
-
-    // --------
-
     sendUpdatePosition(id, shape, v, angle) {
         this.sendMessage({
             type: "updatePosition",
@@ -79,6 +55,13 @@ export default class TagMessenger extends Messenger {
         });
     }
 
+    receiveTagCar = (data) => {
+        this.manager.tagCar(
+            data.oldId,
+            data.newId,
+            true
+        );
+    }
     sendTagCar(oldId, newId) {
         this.sendMessage({
             type: "tagCar",
@@ -87,6 +70,10 @@ export default class TagMessenger extends Messenger {
         });
     }
 
+
+    receiveSetGameMode = (data) => {
+        this.manager.setGameMode(data.gameMode);
+    }
     sendSetGameMode(gameMode) {
         this.sendMessage({
             type: "setGameMode",

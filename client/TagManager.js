@@ -26,6 +26,35 @@ export default class TagManager {
             shift: false
         }
     }
+
+    connect(id, x, y, gameMode) {
+        // TODO: Server should send all active ids and positions
+        this.playerId = id;
+        this.gameMode = gameMode;
+        this.addCar(id, x, y);
+        this.playerCar = this.cars[id];
+        this.chat.addMessage(`Welcome to Car Tag, ${this.cars[id].username}!`);
+    }
+
+    playerJoin(id, x, y) {
+        if (id == this.playerId) { return; } // connect() already handles creating your own car
+        this.addCar(id, x, y);
+        this.chat.addMessage(`${this.cars[id].username} joined the ruckus!`);
+    }
+
+    updatePosition(id, shapeX, shapeY, vX, vY, angle) {
+        if (id == this.playerId) { return; } // don't respond to own packets
+        
+        const car = this.cars[id];
+        // could Car have an "update" method that handles this?
+        // It does, should it be used or just done here?
+        car.shape.x = shapeX;
+        car.shape.y = shapeY;
+        car.v.x = vX;
+        car.v.y = vY;
+        car.angle = angle;
+        car.active = true;
+    }
     
     addCar(id, x, y) {
         const cars = this.cars;
@@ -39,10 +68,32 @@ export default class TagManager {
         cars[id] = new Car(id, x, y, this);
     }
 
-    tagCar(oldId, newId) {
-        this.messenger.sendTagCar(oldId, newId);
+    tagCar(oldId, newId, fromServer = false) {
+        !fromServer && this.messenger.sendTagCar(oldId, newId);
+
+        const oldCar = oldId ? this.cars[oldId] : null;
+        const newCar = newId ? this.cars[newId] : null;
+        const isZombieMode = this.gameMode == "zombie";
+        
+        if (oldCar && newCar) {
+            !isZombieMode && oldCar.unTag();
+            newCar.tag();
+            this.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
+        }
+        else if (oldCar) {
+            oldCar.unTag();
+            this.chat.addMessage(`${oldCar.username} is no longer it.`);
+        }
+        else if (newCar) {
+            newCar.tag();
+            this.chat.addMessage(`Beware! ${newCar.username} is it`);
+        }
     }
 
+    setGameMode(gameMode) {
+        this.gameMode = gameMode;
+        this.chat.addMessage(`Gamemode set to: "${gameMode}".`);
+    }
 
     gameLoop() {
         if (!this.playerCar) { return; } // do not start until id is assigned by server
