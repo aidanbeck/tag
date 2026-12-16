@@ -15,13 +15,15 @@ theatre.makeFullScreen();
 theatre.shorterDimensionConsistent = true;
 theatre.redraw = () => {};
 
+const GRAPHICS = true;
+
 export default function render(tagManager) {
     setupFrame();
 
-    drawBackground(tagManager.camera);
+    GRAPHICS && drawBackground(tagManager.camera);
     drawCars(tagManager.cars, tagManager.camera, tagManager.controls.drawShapes);
-    drawForeground(tagManager.camera);
-    tagManager.controls.drawShapes && drawDebugShapes(tagManager.shapes, tagManager.camera);
+    GRAPHICS && drawForeground(tagManager.camera);
+    tagManager.controls.drawShapes || GRAPHICS && drawDebugShapes(tagManager.shapes, tagManager.camera);
     drawUI(tagManager.chat);
 }
 
@@ -58,7 +60,7 @@ function drawCar(car, camera, drawShapes) {
     const r = car.shape.r;
     const angle = 180 - car.angle;
 
-    car.model.draw(x, y, angle, ctx);
+    GRAPHICS && car.model.draw(x, y, angle, ctx);
     
     // username
     ctx.fillStyle = "rgba(255,255,255,0.8)";
