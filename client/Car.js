@@ -10,19 +10,25 @@ const it_offroader = new StackModel('./media/it_offroader.png', 32, -32/2, -64/1
 const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
 
 class Car extends PhysicsBody {
-    constructor(id, x, y) {
+    constructor(id, x, y, manager) {
+        
         super(
             new Circle(x, y, 20),
             new Velocity(0,0)
         );
-        this.id = id;
-        this.angle = id;
-        this.model = offroader
-        this.active = true;
-        this.username = tempUsernames[id % tempUsernames.length];
+        this.angle = 0;
         this.maxVelocity = 10;
+        
+        this.id = id;
+        this.username = tempUsernames[id % tempUsernames.length];
+        this.model = offroader; // should be a string, and render should store the stackModels
+        
         this.isIt = false;
         this.momentTagged = null;
+
+        this.manager = manager;        
+        this.active = true;
+
 	}
 
     control(controls) {
@@ -42,7 +48,7 @@ class Car extends PhysicsBody {
         this.v.addVelocity(gasForce);
     }
 
-    applyPhysics(shapes, player, messenger) {
+    applyPhysics(shapes, player) {
 
         // !!! models should probably be stored in the car as strings or something, and get loaded by the renderer
         // at the very least, this should not be done here, and models should get switched in the tag api
@@ -58,19 +64,19 @@ class Car extends PhysicsBody {
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
         if (this.shape.overlaps(player.shape) && this != player) {
-            this.collideWithPlayer(player, messenger);
+            this.collideWithPlayer(player);
         }
 
         // Config Zones
         if (this == player) {
-            if (this.shape.y < 0 && !this.isIt) { messenger.sendTagCar(null, this.id); }
-            if (this.shape.y > 4096 && this.isIt) { messenger.sendTagCar(this.id, null); }
-            if (this.shape.x < 0) { messenger.sendSetGameMode("zombie"); }
-            if (this.shape.x > 4096) { messenger.sendSetGameMode("tag"); }
+            if (this.shape.y < 0 && !this.isIt) { this.manager.tagCar(null, this.id); }
+            if (this.shape.y > 4096 && this.isIt) { this.manager.tagCar(this.id, null); }
+            if (this.shape.x < 0) { this.manager.setGameMode("zombie"); }
+            if (this.shape.x > 4096) { this.manager.setGameMode("tag"); }
         }
     }
 
-    collideWithPlayer(player, messenger) {
+    collideWithPlayer(player) {
         const collision = new Velocity(0, 5);
         collision.pointTowards(this.shape, player.shape);
         player.v.addVelocity(collision);
@@ -80,7 +86,12 @@ class Car extends PhysicsBody {
         if (player.isIt) {
             const taggedForHalfSecond = Date.now() - player.momentTagged > 500;
             if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
-            messenger.sendTagCar(player.id, this.id);
+            this.manager.tagCar(player.id, this.id);
+        }
+        else if (this.isIt) { // A bit hacky / violates DRY. Allows either car to report tag, increasing consitency. Sometimes leads to chat reporting tag twice
+            const taggedForHalfSecond = Date.now() - this.momentTagged > 500;
+            if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
+            this.manager.tagCar(this.id, player.id);
         }
     }
     

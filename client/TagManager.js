@@ -11,7 +11,7 @@ export default class TagManager {
             this // pass manager itself
         );
         this.chat = new Chat();
-        this.cars = [new Car(0, 1500, 1500)],
+        this.cars = [],
         this.shapes = getShapeMap();
         this.camera = new Camera();
         this.playerId = null;
@@ -30,15 +30,19 @@ export default class TagManager {
     addCar(id, x, y) {
         const cars = this.cars;
 
-        // Fill in empty slots with dummy cars
-        // This feels like a bad solution
+        // Fill in empty slots with inactive cars. This feels like a bad solution
         while (cars.length < id) {
-            cars.push(new Car(cars.length, 0, 0));
+            cars.push(new Car(cars.length, 0, 0, this));
             cars[cars.length - 1].active = false;
         }
         
-        cars[id] = new Car(id, x, y);
+        cars[id] = new Car(id, x, y, this);
     }
+
+    tagCar(oldId, newId) {
+        this.messenger.sendTagCar(oldId, newId);
+    }
+
 
     gameLoop() {
         if (!this.playerCar) { return; } // do not start until id is assigned by server
