@@ -47,15 +47,13 @@ export default class TagManager {
     updatePosition(id, shapeX, shapeY, vX, vY, angle) {
         if (id == this.playerId) { return; } // don't respond to own packets
         
-        const car = this.cars[id];
-        // could Car have an "update" method that handles this?
-        // It does, should it be used or just done here?
-        car.shape.x = shapeX;
-        car.shape.y = shapeY;
-        car.v.x = vX;
-        car.v.y = vY;
-        car.angle = angle;
-        car.active = true;
+        this.cars[id].updatePosition(
+            shapeX,
+            shapeY,
+            vX,
+            vY,
+            angle
+        );
     }
     
     addCar(id, x, y) {
@@ -75,10 +73,13 @@ export default class TagManager {
         const oldCar = oldId ? this.cars[oldId] : null;
         const newCar = newId ? this.cars[newId] : null;
         const isZombieMode = this.gameMode == "zombie";
-
         
         if (oldCar && newCar) {
             if (!oldCar.isIt && newCar.isIt) { return; } // state already matches
+
+            const taggedForHalfSecond = Date.now() - oldCar.momentTagged > 500;
+            if (!taggedForHalfSecond) { return; } // wait for tag cooldown 
+
             !isZombieMode && oldCar.unTag();
             newCar.tag();
             this.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);

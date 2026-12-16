@@ -7,7 +7,7 @@ import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 const offroader = new StackModel('./media/offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 const it_offroader = new StackModel('./media/it_offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 
-const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
+const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore Dove", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
 
 class Car extends PhysicsBody {
     constructor(id, x, y, manager) {
@@ -50,24 +50,13 @@ class Car extends PhysicsBody {
 
     applyPhysics(shapes, player) {
 
-        // !!! models should probably be stored in the car as strings or something, and get loaded by the renderer
-        // at the very least, this should not be done here, and models should get switched in the tag api
-        // OR, a tagCar/untagCar method should be exposed
-        if (this.isIt && this.model != it_offroader) {
-            this.model = it_offroader;
-        } else if (!this.isIt && this.model != offroader) {
-            this.model = offroader;
-        }
-
         this.move(shapes);
         this.v.applyFriction(0.9);
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
-        if (this.shape.overlaps(player.shape) && this != player) {
-            this.collideWithPlayer(player);
-        }
+        this.shape.overlaps(player.shape) && this.collideWithPlayer(player);
 
-        // Config Zones
+        // Config Zones - Will be replaced by "Trigger Zone" shapes in Level class
         if (this == player) {
             if (this.shape.y < 0 && !this.isIt) { this.manager.tagCar(null, this.id); }
             if (this.shape.y > 4096 && this.isIt) { this.manager.tagCar(this.id, null); }
@@ -77,30 +66,33 @@ class Car extends PhysicsBody {
     }
 
     collideWithPlayer(player) {
+        if (this == player) { return; }
+
         const collision = new Velocity(0, 5);
         collision.pointTowards(this.shape, player.shape);
         player.v.addVelocity(collision);
         collision.invert();
         this.v.addVelocity(collision);
 
-        if (player.isIt) {
-            const taggedForHalfSecond = Date.now() - player.momentTagged > 500;
-            if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
-            this.manager.tagCar(player.id, this.id);
-        }
-        else if (this.isIt) { // A bit hacky / violates DRY. Allows either car to report tag, increasing consitency. Sometimes leads to chat reporting tag twice
-            const taggedForHalfSecond = Date.now() - this.momentTagged > 500;
-            if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
-            this.manager.tagCar(this.id, player.id);
+        if (player.isIt || this.isIt) {
+            let itCar = player;
+            let notItCar = this;
+            if (this.isIt) {
+                itCar = this;
+                notItCar = player;
+            }
+            this.manager.tagCar(itCar.id, notItCar.id);
         }
     }
     
-    updatePosition(x, y, angle, vx, vy) {
-        this.shape.x = x;
-        this.shape.y = y;
+    updatePosition(shapeX, shapeY, vX, vY, angle) {
+        this.shape.x = shapeX;
+        this.shape.y = shapeY;
+        this.v.x = vX;
+        this.v.y = vY;
         this.angle = angle;
-        this.v.x = vx;
-        this.v.y = vy;
+
+        this.active = true;
     }
 
     tag() {
@@ -110,6 +102,7 @@ class Car extends PhysicsBody {
     }
 
     unTag() {
+        this.momentTagged = null;
         this.isIt = false;
         this.model = offroader;
     }

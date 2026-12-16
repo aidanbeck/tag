@@ -21,17 +21,9 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Fix Triangle collision edge case
 * [x] Encapsulate Car.js methods regarding api.js
 * [x] Re-work shared module state & parameter architecture
+* [x] Restructure Manager-Messenger architecture 
 
-* Enforce arrow blueprint architecture
- x Car only calls on TagMan. not TagMes, not Chat, nothing else
- x TagMes only calls on TagMan, and only TagMan can call TagMes.
-  x TagMes is only a router of information- no logic. Take input, send json packets. Take json packets, send input.
- x TagMan has methods to control events and call Chat
-
- - Nothing calls render. Render extracts state from TagMan's Chat and Cars and Level
-
-* Level Class: shape map, layout editing, eventually things like zones.
- - shapeMap is an asset (loaded as json?)
+* Level Class: shape map, layout editing, eventually things like zones. shapeMap loaded from json assets
 
 * UI Class - see physical notes
 
