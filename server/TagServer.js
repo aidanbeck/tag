@@ -14,6 +14,11 @@ export default class TagServer {
         this.switchboard.addHandler("updatePosition", this.updatePosition);
         this.switchboard.addHandler("tagCar", this.tagCar);
         this.switchboard.addHandler("setGameMode", this.setGameMode);
+        this.switchboard.addHandler("debug", this.debug);
+    }
+
+    debug = (data) => {
+        this.switchboard.sendMessageToAll(data); // resend debug data to all clients. For testing without redeployment
     }
 
     sendConnect = (sessionId) => {
@@ -44,8 +49,8 @@ export default class TagServer {
         this.switchboard.sendMessageToAll({
             type: "updatePosition",
             id: data.id,
-            shape: data.shape,
             angle: data.angle,
+            shape: data.shape,
             v: data.v
         });
     }
