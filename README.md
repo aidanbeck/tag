@@ -23,7 +23,7 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Re-work shared module state & parameter architecture
 
 * Enforce arrow blueprint architecture
- - Car only calls on TagMan. not TagMes, not Chat, nothing else
+ x Car only calls on TagMan. not TagMes, not Chat, nothing else
  - TagMes only calls on TagMan, and only TagMan can call TagMes.
   - TagMes is only a router of information- no logic. Take input, send json packets. Take json packets, send input.
  - TagMan has methods to control events and call Chat

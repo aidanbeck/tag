@@ -31,11 +31,11 @@ class Car extends PhysicsBody {
 
 	}
 
-    control(controls) {
-        if (controls.left) { this.angle += this.v.getMagnitude()/3; }
-        if (controls.right) { this.angle -= this.v.getMagnitude()/3;}
-        controls.up && this.giveGas();
-        controls.down && this.giveGas(true);
+    control(left, right, up, down) {
+        if (left) { this.angle += this.v.getMagnitude()/3; }
+        if (right) { this.angle -= this.v.getMagnitude()/3;}
+        up && this.giveGas();
+        down && this.giveGas(true);
     }
 
     giveGas(reverse = false) {

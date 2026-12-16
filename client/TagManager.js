@@ -48,7 +48,12 @@ export default class TagManager {
         if (!this.playerCar) { return; } // do not start until id is assigned by server
         const start = performance.now(); // performance monitoring
         
-        this.playerCar.control(this.controls);
+        this.playerCar.control(
+            this.controls.left,
+            this.controls.right,
+            this.controls.up,
+            this.controls.down
+        );
 
         for (const car of this.cars) {
             car && car.active && car.applyPhysics(this.shapes, this.playerCar, this.messenger);
