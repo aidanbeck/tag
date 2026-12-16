@@ -1,5 +1,4 @@
 import Messenger from '../easel/Messenger.js'
-import { Car } from './Car.js';
 
 export default class TagMessenger extends Messenger {
     constructor(http, ws, manager) {

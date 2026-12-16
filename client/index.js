@@ -1,5 +1,4 @@
 import Keyboard from '../easel/Keyboard.js'; //!!!
-
 import TagManager from './TagManager.js';
 import render from './render.js';
 
