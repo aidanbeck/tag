@@ -10,13 +10,15 @@ export default class TagManager {
             "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
             this // pass manager itself
         );
-        this.chat = new Chat();
+        
         this.cars = [],
         this.shapes = getShapeMap();
+        this.chat = new Chat();
         this.camera = new Camera();
+
+        this.gameMode = null;
         this.playerId = null;
         this.playerCar = null;
-        this.gameMode = null;
         this.controls = { 
             left: false,
             right: false,
@@ -69,25 +71,30 @@ export default class TagManager {
     }
 
     tagCar(oldId, newId, fromServer = false) {
-        !fromServer && this.messenger.sendTagCar(oldId, newId);
 
         const oldCar = oldId ? this.cars[oldId] : null;
         const newCar = newId ? this.cars[newId] : null;
         const isZombieMode = this.gameMode == "zombie";
+
         
         if (oldCar && newCar) {
+            if (!oldCar.isIt && newCar.isIt) { return; } // state already matches
             !isZombieMode && oldCar.unTag();
             newCar.tag();
             this.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
         }
         else if (oldCar) {
+            if (!oldCar.isIt) { return; } // state already matches
             oldCar.unTag();
             this.chat.addMessage(`${oldCar.username} is no longer it.`);
         }
         else if (newCar) {
+            if (newCar.isIt) { return; } // state already matches
             newCar.tag();
             this.chat.addMessage(`Beware! ${newCar.username} is it`);
         }
+
+        !fromServer && this.messenger.sendTagCar(oldId, newId);
     }
 
     setGameMode(gameMode) {
