@@ -23,7 +23,7 @@ export default function render(tagManager) {
     GRAPHICS && drawBackground(tagManager.camera);
     drawCars(tagManager.cars, tagManager.camera, tagManager.controls.drawShapes);
     GRAPHICS && drawForeground(tagManager.camera);
-    tagManager.controls.drawShapes || GRAPHICS && drawDebugShapes(tagManager.shapes, tagManager.camera);
+    tagManager.controls.drawShapes || !GRAPHICS && drawDebugShapes(tagManager.shapes, tagManager.camera);
     drawUI(tagManager.chat);
 }
 
