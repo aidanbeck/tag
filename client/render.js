@@ -121,3 +121,5 @@ function drawUI(chat) {
     ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
     //theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
 }
+
+export { theatre }

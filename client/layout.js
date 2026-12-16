@@ -1,6 +1,8 @@
 import { Point, Circle, Rectangle, Triangle } from '../easel/Shape.js';
 import { theatre } from './render.js';
 
+const controls = TAG.controls; // Jank!
+
 // State
 let selectedShape = null;
 let tracedShape = null;
@@ -10,14 +12,14 @@ function mouseDown(event) {
     if (!controls.drawShapes) { return; }
 
     let {x, y} = theatre.getEventCoordinates(event);
-    x += PLAYER.camera.x;
-    y += PLAYER.camera.y;
+    x += TAG.camera.x;
+    y += TAG.camera.y;
     x = Math.floor(x);
     y = Math.floor(y);
 
     // Select Shape
     const mousePoint = new Point(Math.floor(x), Math.floor(y));
-    for (let shape of shapes) {
+    for (let shape of TAG.shapes) {
         if (shape.overlaps(mousePoint)) { selectedShape = shape; }
     }
 
@@ -35,7 +37,7 @@ function mouseDown(event) {
     } else { // right click;
         tracedShape = new Circle(x, y, 0);
     }
-    shapes.push(tracedShape);
+    TAG.shapes.push(tracedShape);
 }
 
 function mouseMove(event) {
@@ -43,8 +45,8 @@ function mouseMove(event) {
 
 
     let {x, y} = theatre.getEventCoordinates(event);
-    x += PLAYER.camera.x;
-    y += PLAYER.camera.y;
+    x += TAG.camera.x;
+    y += TAG.camera.y;
     x = Math.floor(x);
     y = Math.floor(y);
     
@@ -53,7 +55,7 @@ function mouseMove(event) {
 }
 
 function mouseUp() {
-    if (!controls.drawShapes) { return; }
+    //if (!controls.drawShapes) { return; }
 
 
     if (tracedShape instanceof Rectangle) { tracedShape.normalizeDimensions(); }
@@ -101,12 +103,17 @@ function moveTracedShape(x, y) {
 
 function getShapeMap() {
     const shapeMap = []
-    for (let shape of shapes) {
+    for (let shape of TAG.shapes) {
         shape.class = shape.constructor.name;
         shapeMap.push(shape);
     }
     return JSON.stringify(shapeMap);
 }
 
+// DEBUG LAYOUT CONTROLS
+theatre.addEventListener("pointerdown", mouseDown);
+theatre.addEventListener("pointermove", mouseMove);
+theatre.addEventListener("pointerup", mouseUp);
+theatre.addEventListener("contextmenu", (e) => e.preventDefault());
+
 globalThis.getShapeMap = getShapeMap;
-export { mouseDown, mouseUp, mouseMove }
