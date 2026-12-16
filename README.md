@@ -19,11 +19,23 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Fix Debug Shape Rendering
 * [x] Prevent Tagbacks
 * [x] Fix Triangle collision edge case
+* [x] Encapsulate Car.js methods regarding api.js
+* [x] Re-work shared module state & parameter architecture
 
-* [ ] Encapsulate Car.js methods regarding api.js
-* [ ] Re-work shared module state & parameter architecture
-* [ ] Rulesets: Tag, Zombie, CTF
+* Enforce arrow blueprint architecture
+ - Car only calls on TagMan. not TagMes, not Chat, nothing else
+ - TagMes only calls on TagMan, and only TagMan can call TagMes.
+  - TagMes is only a router of information- no logic. Take input, send json packets. Take json packets, send input.
+ - TagMan has methods to control events and call Chat
 
+ - Nothing calls render. Render extracts state from TagMan's Chat and Cars and Level
+
+* Level Class: shape map, layout editing, eventually things like zones.
+ - shapeMap is an asset (loaded as json?)
+
+* UI Class - see physical notes
+
+* Rulesets: Tag, Zombie, CTF
 * Particle effects
 * Fix slower physics on mobile
 * Polish Mobile UI
