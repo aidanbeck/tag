@@ -105,8 +105,9 @@ export default class TagManager {
     }
 
     gameLoop() {
+        const startTime = performance.now();
+
         if (!this.playerCar) { return; } // do not start until id is assigned by server
-        const start = performance.now(); // performance monitoring
         
         this.playerCar.control(
             this.controls.left,
@@ -116,14 +117,14 @@ export default class TagManager {
         );
 
         for (const car of this.cars) {
-            car && car.active && car.applyPhysics(this.shapes, this.playerCar, this.messenger);
+            car && car.active && car.applyPhysics(this.shapes, this.playerCar);
         }
 
         this.camera.applyPhysics(this.playerCar);
 
         this.messenger.sendUpdatePosition(this.playerId, this.playerCar.shape, this.playerCar.v, this.playerCar.angle);
-
-        const performanceIsSlow = performance.now() - start > 10;
-        performanceIsSlow && this.chat.addMessage(`Slow physics frame: ${performance.now() - start} milliseconds.`);
+        
+        let tickDuration = performance.now() - startTime;
+        tickDuration > 20 && this.chat.addMessage(`If you see this, tell Aidan! tickDuration: ${tickDuration}`);
     }
 }
