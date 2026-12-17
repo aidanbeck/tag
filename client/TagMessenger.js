@@ -22,6 +22,8 @@ export default class TagMessenger extends Messenger {
         );
     }
 
+    // TODO Server sends connect, then player sends "sendPlayerJoin", which server sends back.
+    // Right now, server just sends connect and join at the same time
     receivePlayerJoin = (data) => {
         this.manager.playerJoin(
             data.id,

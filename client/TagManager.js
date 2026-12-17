@@ -29,6 +29,18 @@ export default class TagManager {
         }
     }
 
+    addCar(id, x, y) {
+        const cars = this.cars;
+
+        // Fill in empty slots with inactive cars. This feels like a bad solution
+        while (cars.length < id) {
+            cars.push(new Car(cars.length, 0, 0, this));
+            cars[cars.length - 1].active = false;
+        }
+        
+        cars[id] = new Car(id, x, y, this);
+    }
+
     connect(id, x, y, gameMode) {
         // TODO: Server should send all active ids and positions
         this.playerId = id;
@@ -56,18 +68,6 @@ export default class TagManager {
         );
     }
     
-    addCar(id, x, y) {
-        const cars = this.cars;
-
-        // Fill in empty slots with inactive cars. This feels like a bad solution
-        while (cars.length < id) {
-            cars.push(new Car(cars.length, 0, 0, this));
-            cars[cars.length - 1].active = false;
-        }
-        
-        cars[id] = new Car(id, x, y, this);
-    }
-
     tagCar(oldId, newId, fromServer = false) {
 
         const oldCar = oldId ? this.cars[oldId] : null;
@@ -98,10 +98,12 @@ export default class TagManager {
         !fromServer && this.messenger.sendTagCar(oldId, newId);
     }
 
-    setGameMode(gameMode) {
+    setGameMode(gameMode, fromServer = false) {
         if (gameMode == this.gameMode) { return; }
         this.gameMode = gameMode;
         this.chat.addMessage(`Gamemode set to: "${gameMode}".`);
+
+        !fromServer && this.messenger.sendSetGameMode(gameMode);
     }
 
     gameLoop() {
