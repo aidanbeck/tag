@@ -1,0 +1,129 @@
+import TagMessenger from './TagMessenger.js';
+import { Car, Camera } from './Car.js';
+import Chat from './Chat.js';
+import getShapeMap from './shapeMap.js';
+
+export default class TagManager {
+    constructor() {
+        this.messenger = new TagMessenger(
+            //"http://127.0.0.1:8080/", "ws://127.0.0.1:8080/socket",
+            "https://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/", "wss://tag-h8cwaxarabbfh6au.westus3-01.azurewebsites.net/",
+            this // pass manager itself
+        );
+        
+        this.cars = [],
+        this.shapes = getShapeMap();
+        this.chat = new Chat();
+        this.camera = new Camera();
+
+        this.gameMode = null;
+        this.playerId = null;
+        this.playerCar = null;
+        this.controls = { 
+            left: false,
+            right: false,
+            up: false,
+            down: false,
+            drawShapes: false,
+            shift: false
+        }
+    }
+
+    connect(id, x, y, gameMode) {
+        // TODO: Server should send all active ids and positions
+        this.playerId = id;
+        this.gameMode = gameMode;
+        this.addCar(id, x, y);
+        this.playerCar = this.cars[id];
+        this.chat.addMessage(`Welcome to Car Tag, ${this.cars[id].username}!`);
+    }
+
+    playerJoin(id, x, y) {
+        if (id == this.playerId) { return; } // connect() already handles creating your own car
+        this.addCar(id, x, y);
+        this.chat.addMessage(`${this.cars[id].username} joined the ruckus!`);
+    }
+
+    updatePosition(id, shapeX, shapeY, vX, vY, angle) {
+        if (id == this.playerId) { return; } // don't respond to own packets
+        
+        this.cars[id].updatePosition(
+            shapeX,
+            shapeY,
+            vX,
+            vY,
+            angle
+        );
+    }
+    
+    addCar(id, x, y) {
+        const cars = this.cars;
+
+        // Fill in empty slots with inactive cars. This feels like a bad solution
+        while (cars.length < id) {
+            cars.push(new Car(cars.length, 0, 0, this));
+            cars[cars.length - 1].active = false;
+        }
+        
+        cars[id] = new Car(id, x, y, this);
+    }
+
+    tagCar(oldId, newId, fromServer = false) {
+
+        const oldCar = oldId ? this.cars[oldId] : null;
+        const newCar = newId ? this.cars[newId] : null;
+        const isZombieMode = this.gameMode == "zombie";
+        
+        if (oldCar && newCar) {
+            if (newCar.isIt) { return; } // state already matches
+
+            const taggedForHalfSecond = Date.now() - oldCar.momentTagged > 500;
+            if (!taggedForHalfSecond) { return; } // wait for tag cooldown 
+
+            !isZombieMode && oldCar.unTag();
+            newCar.tag();
+            this.chat.addMessage(`${oldCar.username} tagged ${newCar.username}.`);
+        }
+        else if (oldCar) {
+            if (!oldCar.isIt) { return; } // state already matches
+            oldCar.unTag();
+            this.chat.addMessage(`${oldCar.username} is no longer it.`);
+        }
+        else if (newCar) {
+            if (newCar.isIt) { return; } // state already matches
+            newCar.tag();
+            this.chat.addMessage(`Beware! ${newCar.username} is it`);
+        }
+
+        !fromServer && this.messenger.sendTagCar(oldId, newId);
+    }
+
+    setGameMode(gameMode) {
+        if (gameMode == this.gameMode) { return; }
+        this.gameMode = gameMode;
+        this.chat.addMessage(`Gamemode set to: "${gameMode}".`);
+    }
+
+    gameLoop() {
+        if (!this.playerCar) { return; } // do not start until id is assigned by server
+        const start = performance.now(); // performance monitoring
+        
+        this.playerCar.control(
+            this.controls.left,
+            this.controls.right,
+            this.controls.up,
+            this.controls.down
+        );
+
+        for (const car of this.cars) {
+            car && car.active && car.applyPhysics(this.shapes, this.playerCar, this.messenger);
+        }
+
+        this.camera.applyPhysics(this.playerCar);
+
+        this.messenger.sendUpdatePosition(this.playerId, this.playerCar.shape, this.playerCar.v, this.playerCar.angle);
+
+        const performanceIsSlow = performance.now() - start > 10;
+        performanceIsSlow && this.chat.addMessage(`Slow physics frame: ${performance.now() - start} milliseconds.`);
+    }
+}

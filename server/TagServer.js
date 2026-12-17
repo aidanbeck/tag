@@ -5,27 +5,52 @@ export default class TagServer {
     constructor() {
         
         this.playerCount = 0;
+        this.itIds = [];
+        this.gameMode = "tag"; // tag, zombie, ctf
+
         this.switchboard = new Switchboard();
 
-        this.switchboard.connectionHandler = this.sendPlayerJoin;
-        this.switchboard.addHandler("position", this.position);
+        this.switchboard.connectionHandler = this.sendConnect;
+        this.switchboard.addHandler("updatePosition", this.updatePosition);
         this.switchboard.addHandler("tagCar", this.tagCar);
+        this.switchboard.addHandler("setGameMode", this.setGameMode);
+        this.switchboard.addHandler("debug", this.debug);
     }
 
-    sendPlayerJoin = (sessionId) => {
+    debug = (data) => {
+        this.switchboard.sendMessageToAll(data); // resend debug data to all clients. For testing without redeployment
+    }
+
+    sendConnect = (sessionId) => {
+        
+        const x = Math.random() * 500 + 1000;
+        const y = Math.random() * 500 + 1000;
+
         this.switchboard.sendMessage(sessionId, {
-            type: "playerJoin",
-            id: this.playerCount
+            type: "connect",
+            id: this.playerCount,
+            x: x,
+            y: y,
+            itIds: this.itIds,
+            gameMode: this.gameMode
         });
+
+        this.switchboard.sendMessageToAll({
+            type: "playerJoin",
+            id: this.playerCount,
+            x: x,
+            y: y
+        });
+
         this.playerCount++;
     }
 
-    position = (data) => {
+    updatePosition = (data) => {
         this.switchboard.sendMessageToAll({
-            type: "position",
+            type: "updatePosition",
             id: data.id,
-            shape: data.shape,
             angle: data.angle,
+            shape: data.shape,
             v: data.v
         });
     }
@@ -36,5 +61,14 @@ export default class TagServer {
             oldId: data.oldId,
             newId: data.newId
         });
+    }
+
+    setGameMode = (data) => {
+        this.switchboard.sendMessageToAll({
+            type: "setGameMode",
+            gameMode: data.gameMode
+        });
+
+        this.gameMode = data.gameMode;
     }
 }

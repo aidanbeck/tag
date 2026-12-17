@@ -19,16 +19,20 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Fix Debug Shape Rendering
 * [x] Prevent Tagbacks
 * [x] Fix Triangle collision edge case
+* [x] Encapsulate Car.js methods regarding api.js
+* [x] Re-work shared module state & parameter architecture
+* [x] Restructure Manager-Messenger architecture 
 
+* Level Class: shape map, layout editing, eventually things like zones. shapeMap loaded from json assets
+
+* UI Class - see physical notes
+
+* Rulesets: Tag, Zombie, CTF
+* Particle effects
 * Fix slower physics on mobile
 * Polish Mobile UI
-* Rulesets: Tag, Zombie, CTF
 * Fine Tune Driving Physics
 * Server Loading Screen
-
-* Encapsulate Car.js methods regarding api.js
-* Re-work shared module state & parameter architecture
-* Particle effects
 * Driving & Collision sounds
 
 * Server Lobbies & Invites

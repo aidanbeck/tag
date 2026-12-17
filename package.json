@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server/nodeServer.js"
   },
   "dependencies": {
     "ws": "^8.23.1"

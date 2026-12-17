@@ -1,37 +1,40 @@
-
-import Texture from '../easel/Texture.js';
 import Velocity from '../easel/Velocity.js';
-import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js'
 import PhysicsBody from '../easel/PhysicsBody.js';
 import StackModel from '../easel/StackModel.js';
-import { tagCar } from './api.js'
+import { Circle } from '../easel/Shape.js'
 
 const offroader = new StackModel('./media/offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 const it_offroader = new StackModel('./media/it_offroader.png', 32, -32/2, -64/1.4); // 32 wide, 64 tall, 1.4 to align towards back wheels
 
-const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
+const tempUsernames = ["Katniss", "Peeta", "Haymitch", "Coriolanus", "Gale", "Effie", "Cinna", "Lucy Gray", "Maysilee", "Tigris", "Lenore Dove", "Plutarch", "Caesar Flickerman", "Cato", "Foxface", "Thresh", "Rue", "Finnick", "Beetee", "Coin", "Reaper", "Panache", "Sejanus", "Greasey Sae"];
 
 class Car extends PhysicsBody {
-    constructor(id, x, y) {
+    constructor(id, x, y, manager) {
+        
         super(
             new Circle(x, y, 20),
             new Velocity(0,0)
         );
-        this.id = id;
-        this.angle = id;
-        this.model = offroader
-        this.active = false;
-        this.username = tempUsernames[id % tempUsernames.length];
+        this.angle = 0;
         this.maxVelocity = 10;
+        
+        this.id = id;
+        this.username = tempUsernames[id % tempUsernames.length];
+        this.model = offroader; // should be a string, and render should store the stackModels
+        
         this.isIt = false;
         this.momentTagged = null;
+
+        this.manager = manager;        
+        this.active = true;
+
 	}
 
-    control(controls) {
-        if (controls.left) { this.angle += this.v.getMagnitude()/3; }
-        if (controls.right) { this.angle -= this.v.getMagnitude()/3;}
-        controls.up && this.giveGas();
-        controls.down && this.giveGas(true);
+    control(left, right, up, down) {
+        if (left) { this.angle += this.v.getMagnitude()/3; }
+        if (right) { this.angle -= this.v.getMagnitude()/3;}
+        up && this.giveGas();
+        down && this.giveGas(true);
     }
 
     giveGas(reverse = false) {
@@ -46,44 +49,60 @@ class Car extends PhysicsBody {
 
     applyPhysics(shapes, player) {
 
-        // !!! models should probably be stored in the car as strings or something, and get loaded by the renderer
-        // at the very least, this should not be done here, and models should get switched in the tag api
-        // OR, a tagCar/untagCar method should be exposed
-        if (this.isIt && this.model != it_offroader) {
-            this.model = it_offroader;
-        } else if (!this.isIt && this.model != offroader) {
-            this.model = offroader;
-        }
-
         this.move(shapes);
         this.v.applyFriction(0.9);
 
         // Collide with Main Player. Other player's collisions are NOT PREDICTED!
-        if (this.shape.overlaps(player.shape) && this != player) {
-            this.collideWithPlayer(player);
-        }
+        this.shape.overlaps(player.shape) && this.collideWithPlayer(player);
 
-        // Tag/Untag Zones
+        // Config Zones - Will be replaced by "Trigger Zone" shapes in Level class
         if (this == player) {
-            if (this.shape.y < 0 && !this.isIt) { tagCar(null, this.id); }
-            if (this.shape.y > 4096 && this.isIt) { tagCar(this.id, null); }
+            if (this.shape.y < 0 && !this.isIt) { this.manager.tagCar(null, this.id); }
+            if (this.shape.y > 4096 && this.isIt) { this.manager.tagCar(this.id, null); }
+            if (this.shape.x < 0) { this.manager.setGameMode("zombie"); }
+            if (this.shape.x > 4096) { this.manager.setGameMode("tag"); }
         }
     }
 
     collideWithPlayer(player) {
+        if (this == player) { return; }
+
         const collision = new Velocity(0, 5);
         collision.pointTowards(this.shape, player.shape);
         player.v.addVelocity(collision);
         collision.invert();
         this.v.addVelocity(collision);
 
-        if (player.isIt) {
-            const taggedForHalfSecond = Date.now() - player.momentTagged > 500;
-            if (!taggedForHalfSecond) { return; } //prevent instant tagbacks;
-            this.isIt = true;
-            player.isIt = false;
-            tagCar(player.id, this.id);
+        const aPlayerIsIt = player.isIt || this.itIt;
+        const bothPlayersAreIt = player.isIt && this.itIt;
+
+        if (aPlayerIsIt && !bothPlayersAreIt) {
+            const oldId = player.isIt ? player.id : this.id;
+            const newId = !player.isIt ? player.id : this.id;
+            this.manager.tagCar(oldId, newId);
         }
+    }
+    
+    updatePosition(shapeX, shapeY, vX, vY, angle) {
+        this.shape.x = shapeX;
+        this.shape.y = shapeY;
+        this.v.x = vX;
+        this.v.y = vY;
+        this.angle = angle;
+
+        this.active = true;
+    }
+
+    tag() {
+        this.momentTagged = Date.now();
+        this.isIt = true;
+        this.model = it_offroader;
+    }
+
+    unTag() {
+        this.momentTagged = null;
+        this.isIt = false;
+        this.model = offroader;
     }
 }
 
