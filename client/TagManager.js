@@ -4,7 +4,9 @@ import Chat from './Chat.js';
 import getShapeMap from './shapeMap.js';
 
 export default class TagManager {
-    constructor() {
+    constructor(mobileUI) {
+        this.mobileUI = mobileUI; // eventually will also intake a keyboard controls module
+
         this.cars = [],
         this.shapes = getShapeMap();
         this.chat = new Chat();
@@ -112,11 +114,12 @@ export default class TagManager {
     gameLoop() {
         const startTime = performance.now();
 
+        const mobileControls = this.mobileUI.getControls();
         this.playerCar.control(
-            this.controls.left,
-            this.controls.right,
-            this.controls.up,
-            this.controls.down
+            this.controls.left || mobileControls.left,
+            this.controls.right || mobileControls.right,
+            this.controls.up || mobileControls.up,
+            this.controls.down || mobileControls.down
         );
 
         for (const car of this.cars) {

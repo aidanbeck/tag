@@ -22,17 +22,13 @@ Invite users to lobbies with separated context. Each lobby can be customized wit
 * [x] Encapsulate Car.js methods regarding api.js
 * [x] Re-work shared module state & parameter architecture
 * [x] Restructure Manager-Messenger architecture 
+* [x] MobileUI Class
 
 * Level Class: shape map, layout editing, eventually things like zones. shapeMap loaded from json assets
-
-* UI Class - see physical notes
-
 * Rulesets: Tag, Zombie, CTF
 * Particle effects
 * Fix slower physics on mobile
-* Polish Mobile UI
 * Fine Tune Driving Physics
-* Server Loading Screen
 * Driving & Collision sounds
 
 * Server Lobbies & Invites

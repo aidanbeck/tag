@@ -1,59 +1,41 @@
-import Theatre from '../easel/Theatre.js';
 import Texture from '../easel/Texture.js';
 import { Rectangle, Circle, Point, Triangle } from '../easel/Shape.js';
+
+const GRAPHICS = true;
 
 // Assets
 const bg = new Texture('./media/bg.png');
 const fg = new Texture('./media/fg.png');
 
-// Theatre Setup
-const canvasElement = document.getElementById("theatre");
-const theatre = new Theatre(canvasElement, 400, 400);
-const ctx = theatre.ctx;
-theatre.origin = "CENTER";
-theatre.makeFullScreen();
-theatre.shorterDimensionConsistent = true;
-theatre.redraw = () => {};
+export default function render(tagManager, theatre) {
 
-const GRAPHICS = true;
+    const ctx = theatre.ctx;
 
-export default function render(tagManager) {
-    setupFrame();
-
-    GRAPHICS && drawBackground(tagManager.camera);
-    drawCars(tagManager.cars, tagManager.camera, tagManager.controls.drawShapes);
-    GRAPHICS && drawForeground(tagManager.camera);
-    tagManager.controls.drawShapes && drawDebugShapes(tagManager.shapes, tagManager.camera);
-    drawUI(tagManager.chat);
+    setupFrame(theatre, ctx);
+    GRAPHICS && drawBackground(tagManager.camera, ctx);
+    drawCars(tagManager.cars, tagManager.camera, tagManager.controls.drawShapes, ctx);
+    GRAPHICS && drawForeground(tagManager.camera, ctx);
+    tagManager.controls.drawShapes && drawDebugShapes(tagManager.shapes, tagManager.camera, ctx);
+    drawUI(tagManager.chat, tagManager.mobileUI, theatre, ctx);
 }
 
-function setupFrame() {
+function setupFrame(theatre, ctx) {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(-theatre.canvas.width/2, -theatre.canvas.height/2, theatre.canvas.width, theatre.canvas.height);
 }
 
-function drawBackground(camera) {
+function drawBackground(camera, ctx) {
 
     bg.draw(Math.floor(-camera.x), Math.floor(-camera.y), 0, ctx);
-
-    // Out of bounds written game settings
-    // ctx.fillStyle = "black";
-    // ctx.fillText("Gamemode Tag", 2400 - camera.x, -250 - camera.y);
-    // ctx.fillText("Gamemode CTF", 2600 - camera.x, -250 - camera.y);
-    // ctx.fillText("Gamemode Zombie", 2800 - camera.x, -250 - camera.y);
-    // ctx.fillText("Tag Self", 3000 - camera.x, -250 - camera.y);
-    // ctx.fillText("Untag self", 3200 - camera.x, -250 - camera.y);
-    // ctx.fillText("Tag Random", 3400 - camera.x, -250 - camera.y);
-    // ctx.fillText("Untag All", 3600 - camera.x, -250 - camera.y);
 }
 
-function drawCars(cars, camera, drawShapes) {
+function drawCars(cars, camera, drawShapes, ctx) {
     for (const car of cars) {
-        car.active && drawCar(car, camera, drawShapes);
+        car.active && drawCar(car, camera, drawShapes, ctx);
     }
 }
 
-function drawCar(car, camera, drawShapes) {
+function drawCar(car, camera, drawShapes, ctx) {
 
     const x = car.shape.x - camera.x;
     const y = car.shape.y - camera.y;
@@ -81,11 +63,11 @@ function drawCar(car, camera, drawShapes) {
     ctx.stroke();
 }
 
-function drawForeground(camera) {
+function drawForeground(camera, ctx) {
     fg.draw(Math.floor(-camera.x), Math.floor(-camera.y), 0, ctx);
 }
 
-function drawDebugShapes(shapes, camera) {
+function drawDebugShapes(shapes, camera, ctx) {
 
     ctx.fillStyle = `rgba(255, 50, 50, 0.4)`;
 
@@ -115,13 +97,11 @@ function drawDebugShapes(shapes, camera) {
     }
 }
 
-function drawUI(chat) {
+function drawUI(chat, mobileUI, theatre, ctx) {
 
     chat.draw(ctx, -theatre.canvas.width/2 + 10, -theatre.canvas.height/2 + 15);
 
-    // Mobile UI Buttons
-    ctx.fillStyle = `rgba(50, 50, 255, 0.4)`;
-    //theatre.canvas.height > theatre.canvas.width && buttons.render(ctx);    
+    // Mobile UI
+    const isPortraitMode = theatre.canvas.height * 0.75 > theatre.canvas.width;
+    isPortraitMode && mobileUI.render(theatre.ctx);
 }
-
-export { theatre }

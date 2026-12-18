@@ -1,12 +1,29 @@
+import Theatre from '../easel/Theatre.js';
 import Keyboard from '../easel/Keyboard.js'; //!!!
 import TagManager from './TagManager.js';
+import MobileUI from './MobileUI.js';
 import render from './render.js';
 
-const tagManager = new TagManager();
+// Theatre Setup
+const canvasElement = document.getElementById("theatre");
+const theatre = new Theatre(canvasElement, 400, 400);
+const ctx = theatre.ctx;
+theatre.origin = "CENTER";
+theatre.makeFullScreen();
+theatre.shorterDimensionConsistent = true;
+theatre.redraw = () => {
+    mobileUI.setButtonDimensions(theatre);
+    render(tagManager, theatre);
+};
+
+const mobileUI = new MobileUI(theatre);
+
+const tagManager = new TagManager(mobileUI);
+
 setInterval(() => tagManager.gameLoop(), 20);
 
 function renderLoop() {
-    render(tagManager);
+    render(tagManager, theatre);
     requestAnimationFrame(renderLoop);
 }
 renderLoop();
