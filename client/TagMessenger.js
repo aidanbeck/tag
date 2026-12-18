@@ -5,8 +5,26 @@ export default class TagMessenger extends Messenger {
 
         super(http, ws);
         this.manager = manager;
+        this.connected = false;
 
-        this.addHandler("connect", this.receiveConnect);
+        this.connectionHandler = () => { 
+            this.connected = true;
+            // zzz: server's "connection" should send id and joining information along with sessionId.
+            // Then, this should replace the "connect" protocol
+            console.log("Websocket connection established!");
+        }
+        
+        this.disconnectionHandler = (e) => {
+            this.connected = false;
+            console.log(e);
+            this.manager.chat.addMessage("Reconnecting...");
+            setTimeout(this.reconnect.bind(this), 2000);
+        }
+        this.errorHandler = (e) => {
+            console.log(e);
+        }
+
+        this.addHandler("connect", this.receiveConnect)
         this.addHandler("playerJoin", this.receivePlayerJoin);
         this.addHandler("updatePosition", this.receiveUpdatePosition);
         this.addHandler("tagCar", this.receiveTagCar);
@@ -47,6 +65,7 @@ export default class TagMessenger extends Messenger {
         );
     }
     sendUpdatePosition(id, shape, v, angle) {
+        this.connected &&
         this.sendMessage({
             type: "updatePosition",
             id: id,
@@ -64,6 +83,7 @@ export default class TagMessenger extends Messenger {
         );
     }
     sendTagCar(oldId, newId) {
+        this.connected &&
         this.sendMessage({
             type: "tagCar",
             oldId: oldId,
@@ -76,6 +96,7 @@ export default class TagMessenger extends Messenger {
         this.manager.setGameMode(data.gameMode);
     }
     sendSetGameMode(gameMode) {
+        this.connected &&
         this.sendMessage({
             type: "setGameMode",
             gameMode: gameMode

@@ -1,24 +1,37 @@
 export default class Messenger {
-	constructor(serverURL, socketURL) {
+	constructor(httpURL, socketURL) {
 		
-		this.serverURL = serverURL;
-		this.socket = new WebSocket(socketURL);
-		this.sessionId = "";
-		this.messageHandlers = {};
+		this.httpURL = httpURL;
+        this.socketURL = socketURL;
+		this.connectSocket(socketURL);
 
 		this.connectionHandler = (e) =>    {console.log(e)};
-		this.disconnectionHandler = (e) => {console.log(e)};
 		this.errorHandler = (e) => 		   {console.log(e)};
+		this.disconnectionHandler = (e) => {
+            console.log(e);
+            setTimeout(this.reconnect.bind(this), 2000);
+        };
 
-		this.addHandler("sessionId", (data) => { // Default sessionId Handler, always the first socket recieved.
+		this.messageHandlers = {};
+
+		this.sessionId = "";
+		this.addHandler("sessionId", (data) => { // Default sessionId Handler, always the first socket recieved from server.
 			this.sessionId = data.sessionId; // Save sessionId
 			this.connectionHandler(); // Trigger Connection Handler
 		});
-		this.socket.addEventListener("close",   (e) => {this.disconnectionHandler(e)});
-		this.socket.addEventListener("error",   (e) => {this.errorHandler(e)});
-		this.socket.addEventListener("message", (e) => {this.recieveMessage(e)});
-
 	}
+    
+    connectSocket(url) {
+        this.socket = new WebSocket(url);
+		this.socket.addEventListener("error",   (e) => {this.errorHandler(e)});
+		this.socket.addEventListener("close",   (e) => {this.disconnectionHandler(e)});
+		this.socket.addEventListener("message", (e) => {this.recieveMessage(e)});
+    }
+
+    reconnect() {
+        console.log("Reconnecting...");
+        this.connectSocket(this.socketURL);
+    }
 
 	async fetch(method, body) {
 		const response = await fetch(this.serverURL, {
