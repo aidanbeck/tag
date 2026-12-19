@@ -28,6 +28,12 @@ class Car extends PhysicsBody {
         this.manager = manager;        
         this.active = true;
 
+        this.controls = { 
+            left: false,
+            right: false,
+            up: false,
+            down: false,
+        }
 	}
 
     control(left, right, up, down) {
@@ -83,12 +89,13 @@ class Car extends PhysicsBody {
         }
     }
     
-    updatePosition(shapeX, shapeY, vX, vY, angle) {
+    updatePosition(shapeX, shapeY, vX, vY, angle, controls) {
         this.shape.x = shapeX;
         this.shape.y = shapeY;
         this.v.x = vX;
         this.v.y = vY;
         this.angle = angle;
+        this.controls = controls;
 
         this.active = true;
     }

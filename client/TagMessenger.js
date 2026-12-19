@@ -61,17 +61,19 @@ export default class TagMessenger extends Messenger {
             data.shape.y,
             data.v.x,
             data.v.y,
-            data.angle
+            data.angle,
+            data.controls
         );
     }
-    sendUpdatePosition(id, shape, v, angle) {
+    sendUpdatePosition(id, shape, v, angle, controls) {
         this.connected &&
         this.sendMessage({
             type: "updatePosition",
             id: id,
             shape: shape,
             v: v,
-            angle: angle
+            angle: angle,
+            controls: controls
         });
     }
 

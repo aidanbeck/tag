@@ -61,7 +61,7 @@ export default class TagManager {
         this.chat.addMessage(`${this.cars[id].username} joined the ruckus!`);
     }
 
-    updatePosition(id, shapeX, shapeY, vX, vY, angle) {
+    updatePosition(id, shapeX, shapeY, vX, vY, angle, controls) {
         if (id == this.playerId) { return; } // don't respond to own packets
         
         this.cars[id].updatePosition(
@@ -69,7 +69,8 @@ export default class TagManager {
             shapeY,
             vX,
             vY,
-            angle
+            angle,
+            controls
         );
     }
     
@@ -113,19 +114,20 @@ export default class TagManager {
 
     gameLoop() {
         const mobileControls = this.mobileUI.getControls();
-        this.playerCar.control(
-            this.controls.left || mobileControls.left,
-            this.controls.right || mobileControls.right,
-            this.controls.up || mobileControls.up,
-            this.controls.down || mobileControls.down
-        );
+        this.playerCar.controls = {
+            left: this.controls.left || mobileControls.left,
+            right: this.controls.right || mobileControls.right,
+            up: this.controls.up || mobileControls.up,
+            down: this.controls.down || mobileControls.down
+        };
 
         for (const car of this.cars) {
+            car && car.active && car.control(car.controls.left, car.controls.right, car.controls.up, car.controls.down);
             car && car.active && car.applyPhysics(this.shapes, this.playerCar);
         }
 
         this.camera.applyPhysics(this.playerCar);
 
-        this.messenger.sendUpdatePosition(this.playerId, this.playerCar.shape, this.playerCar.v, this.playerCar.angle);
+        this.messenger.sendUpdatePosition(this.playerId, this.playerCar.shape, this.playerCar.v, this.playerCar.angle, this.playerCar.controls);
     }
 }
