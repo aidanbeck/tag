@@ -20,7 +20,24 @@ const mobileUI = new MobileUI(theatre);
 
 const tagManager = new TagManager(mobileUI);
 
-setInterval(() => tagManager.gameLoop(), 20);
+let lastFrameTime = performance.now();
+let millisecondsBehind = 0;
+function gameLoop() {
+    
+    const timeSinceLastFrame = performance.now() - lastFrameTime;
+    millisecondsBehind += timeSinceLastFrame - 20;
+
+    tagManager.gameLoop();
+
+    if (millisecondsBehind >= 20) {
+        millisecondsBehind -= 20;
+        tagManager.gameLoop(); // leap tick
+        tagManager.chat.addMessage("LEAP TICK");
+    }
+        
+    lastFrameTime = performance.now();
+}
+setInterval(gameLoop, 20);
 
 function renderLoop() {
     render(tagManager, theatre);

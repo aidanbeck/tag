@@ -112,8 +112,6 @@ export default class TagManager {
     }
 
     gameLoop() {
-        const startTime = performance.now();
-
         const mobileControls = this.mobileUI.getControls();
         this.playerCar.control(
             this.controls.left || mobileControls.left,
@@ -129,8 +127,5 @@ export default class TagManager {
         this.camera.applyPhysics(this.playerCar);
 
         this.messenger.sendUpdatePosition(this.playerId, this.playerCar.shape, this.playerCar.v, this.playerCar.angle);
-        
-        let tickDuration = performance.now() - startTime;
-        tickDuration > 20 && this.chat.addMessage(`If you see this, tell Aidan! tickDuration: ${tickDuration}`);
     }
 }
