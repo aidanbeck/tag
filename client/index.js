@@ -17,7 +17,6 @@ theatre.redraw = () => {
 };
 
 const mobileUI = new MobileUI(theatre);
-
 const tagManager = new TagManager(mobileUI);
 
 let lastFrameTime = performance.now();
@@ -30,9 +29,8 @@ function gameLoop() {
     tagManager.gameLoop();
 
     if (millisecondsBehind >= 20) {
-        millisecondsBehind -= 20;
         tagManager.gameLoop(); // leap tick
-        tagManager.chat.addMessage("LEAP TICK");
+        millisecondsBehind -= 20;
     }
         
     lastFrameTime = performance.now();
