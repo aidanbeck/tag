@@ -51,7 +51,11 @@ export default class TagServer {
             id: data.id,
             angle: data.angle,
             shape: data.shape,
-            v: data.v
+            v: data.v,
+            left: data.left,
+            right: data.right,
+            up: data.up,
+            down: data.down
         });
     }
 
