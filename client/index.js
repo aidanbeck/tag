@@ -28,7 +28,7 @@ function gameLoop() {
 
     tagManager.gameLoop();
 
-    if (millisecondsBehind >= 20) {
+    while (millisecondsBehind >= 20) {
         tagManager.gameLoop(); // leap tick
         millisecondsBehind -= 20;
     }
